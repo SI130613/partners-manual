@@ -328,7 +328,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
 
 <script>
 /* ════════ 설정 ════════ */
-const API_URL = '';   // ← Apps Script 웹앱 URL (https://script.google.com/macros/s/..../exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzaM8NjLq26alutOX1Zt5iukrZ_n0FbqnL4VCoQeGasKiAXCObJigdgrQotKH2m1_pm/exec';   // ← Apps Script 웹앱 URL (https://script.google.com/macros/s/..../exec)
 
 const CH_STYLE = {
   start:   {color:'var(--blue)',   img:'lion',       badge:'처음 필수'},
@@ -448,7 +448,7 @@ async function loadData(){
   ORDER=DATA.chapters.flatMap(c=>c.slides);
   $('#chips').innerHTML=QUICK.map(k=>`<button class="chip" onclick="go('q/'+encodeURIComponent('${k}'))">#${k}</button>`).join('');
 }
-const thumb=n=>`slides/thumb/${String(n).padStart(2,'0')}.jpg`;
+const thumb=n=>`thumbs/${String(n).padStart(2,'0')}.jpg`;
 const full=n=>`slides/${String(n).padStart(2,'0')}.jpg`;
 const chImg=id=>`img/${CH_STYLE[id].img}.png`;
 
