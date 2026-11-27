@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>파트너스 전산 매뉴얼</title>
+<link rel="icon" href="img/lion.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+<style>
+:root{
+  --ink:#2b2220; --cream:#fff7ea; --sky:#e6f3fd; --coral:#ff6f4f; --orange:#ff8a3d; --orange2:#ffb347;
+  --line:3px solid var(--ink); --shadow:#ecd3ad; --muted:#7a6d66;
+  --blue:#2f8fe0; --gold:#d79a00; --green:#2f9e44; --lion:#e2711d; --pink:#e64980; --purple:#7950f2; --teal:#0c9c8a; --red:#e03131;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Pretendard Variable',Pretendard,system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--sky) 0,#f3f8f4 260px,var(--cream) 520px) fixed;min-height:100vh}
+.jua{font-family:'Jua',sans-serif;font-weight:400}
+button{font-family:inherit;cursor:pointer}
+img{user-select:none;-webkit-user-drag:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 60px}
+.hidden{display:none!important}
+
+/* ── 버튼 ── */
+.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:var(--line);border-radius:999px;
+  background:linear-gradient(180deg,var(--orange2),var(--orange) 55%,#ff7043);color:#fff;font-family:'Jua';font-size:20px;
+  padding:10px 24px;box-shadow:0 5px 0 #c9b8a6;text-shadow:0 1px 0 rgba(0,0,0,.12);transition:transform .08s, box-shadow .08s}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #c9b8a6}
+.ghost{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;color:var(--ink)}
+.ghost:hover{background:#fff3e6}
+.pill{display:inline-block;color:#fff;font-family:'Jua';font-size:15px;padding:3px 12px;border-radius:999px;border:2px solid var(--ink)}
+
+/* ── 로그인 ── */
+#login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+.hero{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+.hero img{width:clamp(70px,18vw,120px);filter:drop-shadow(0 4px 0 rgba(0,0,0,.06))}
+.hero .t{text-align:center;font-family:'Jua';line-height:1.12;font-size:clamp(30px,7.4vw,52px)}
+.hero .t b{color:var(--coral);font-weight:400}
+.loginbox{width:min(460px,100%);background:#fff;border:3px dashed var(--coral);border-radius:28px;padding:26px 24px 22px;position:relative}
+.loginbox h2{margin:0 0 18px;text-align:center;color:var(--coral);font-family:'Jua';font-weight:400;font-size:26px}
+.field{display:flex;align-items:center;gap:12px;margin:12px 0}
+.field label{width:72px;font-family:'Jua';font-size:20px;text-align:right;flex:none}
+.field input{flex:1;min-width:0;border:var(--line);border-radius:16px;background:#fffaf0;font-size:20px;font-weight:700;padding:11px 14px;outline:none;color:var(--ink)}
+.field input:focus{border-color:var(--orange);background:#fff}
+.loginbox .go{width:100%;margin-top:14px;font-size:22px}
+.hint{text-align:center;color:var(--muted);font-size:13.5px;margin-top:14px;line-height:1.5}
+.err{color:var(--red);font-weight:700;text-align:center;min-height:22px;margin-top:10px;font-size:14.5px}
+.loginpeek{width:min(300px,70%);margin-top:20px}
+.demo{position:fixed;top:0;left:0;right:0;background:#fff3bf;border-bottom:2px solid #f0c000;text-align:center;font-size:13px;padding:5px;z-index:99}
+
+/* ── 헤더 ── */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 6px}
+.brand{display:flex;align-items:center;gap:8px;cursor:pointer}
+.brand img{width:52px}
+.brand .t{font-family:'Jua';font-size:24px;line-height:1.05;white-space:nowrap}
+body.demo{padding-top:30px}
+.brand .t b{color:var(--coral);font-weight:400}
+.me{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.me .who{font-weight:800;font-size:14px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 12px}
+
+/* ── 검색 ── */
+.searchCard{display:flex;align-items:center;gap:14px;background:#fff;border:var(--line);border-radius:28px;padding:18px 20px;margin:14px 0 8px;box-shadow:0 7px 0 var(--shadow)}
+.searchCard .pic{width:96px;flex:none}
+.searchCard .body{flex:1;min-width:0}
+.searchCard h1{font-family:'Jua';font-weight:400;font-size:26px;margin:0 0 10px}
+.searchCard h1 b{color:var(--coral);font-weight:400}
+.sbox{display:flex;gap:8px}
+.sbox input{flex:1;min-width:0;border:var(--line);border-radius:999px;padding:12px 18px;font-size:18px;font-weight:600;background:#fffaf0;outline:none}
+.sbox input:focus{background:#fff;border-color:var(--orange)}
+.sbox .go{font-size:19px;padding:10px 22px;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:2px solid var(--ink);background:#fff7ea;border-radius:999px;padding:4px 11px;font-size:13.5px;font-weight:700}
+.chip:hover{background:#ffe3d3}
+
+/* ── 챕터 카드 (캡처 스타일) ── */
+.sec{font-family:'Jua';font-size:23px;margin:26px 4px 12px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{position:relative;background:#fff;border:var(--line);border-radius:30px;padding:16px 14px 18px;text-align:center;box-shadow:0 8px 0 var(--shadow);
+  cursor:pointer;transition:transform .12s}
+.card:hover{transform:translateY(-3px)}
+.card .num{position:absolute;top:12px;left:12px;width:46px;height:46px;border-radius:50%;border:var(--line);color:#fff;font-family:'Jua';font-size:26px;display:flex;align-items:center;justify-content:center;z-index:2}
+.card .pill{position:absolute;top:50px;left:8px;z-index:2}
+.card .ch{height:130px;display:flex;align-items:flex-end;justify-content:center;margin-top:6px}
+.card .ch img{max-height:130px;max-width:80%;transition:transform .2s}
+.card:hover .ch img{transform:rotate(-4deg) scale(1.05)}
+.card h3{font-family:'Jua';font-weight:400;font-size:26px;margin:12px 0 2px;word-break:keep-all;line-height:1.15}
+.card .sub{color:var(--muted);font-family:'Jua';font-size:15px;margin-bottom:12px}
+.card .go{font-size:18px;padding:8px 20px}
+
+/* ── 챕터 탭 ── */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:thin;position:sticky;top:0;z-index:5;
+  background:linear-gradient(180deg,var(--cream) 75%,rgba(255,247,234,0))}
+.tab{flex:none;display:flex;align-items:center;gap:6px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:5px 14px 5px 6px;font-family:'Jua';font-size:17px;color:var(--ink)}
+.tab img{width:30px;height:30px;object-fit:contain}
+.tab.on{color:#fff;box-shadow:0 3px 0 var(--ink)}
+.chHead{display:flex;align-items:center;gap:14px;margin:6px 4px 14px}
+.chHead img{width:78px}
+.chHead h2{font-family:'Jua';font-weight:400;font-size:32px;margin:0}
+.chHead p{margin:2px 0 0;color:var(--muted);font-weight:600}
+
+/* ── 슬라이드 목록 / 검색결과 ── */
+.list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.item{background:#fff;border:var(--line);border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 6px 0 var(--shadow);display:flex;flex-direction:column;transition:transform .12s}
+.item:hover{transform:translateY(-3px)}
+.item .th{aspect-ratio:4/3;background:#f4f4f4 center/cover no-repeat;border-bottom:3px solid var(--ink);position:relative}
+.item .no{position:absolute;left:10px;top:10px;background:var(--ink);color:#fff;font-family:'Jua';font-size:14px;border-radius:999px;padding:2px 10px}
+.item .tt{padding:10px 14px 12px;font-family:'Jua';font-size:18px;line-height:1.25;word-break:keep-all}
+.results{display:flex;flex-direction:column;gap:12px}
+.res{display:flex;gap:14px;background:#fff;border:var(--line);border-radius:22px;padding:12px;cursor:pointer;box-shadow:0 5px 0 var(--shadow)}
+.res:hover{background:#fffaf2}
+.res .th{width:150px;flex:none;aspect-ratio:4/3;border-radius:12px;border:2px solid var(--ink);background:#f4f4f4 center/cover no-repeat}
+.res .info{min-width:0;flex:1}
+.res .tt{font-family:'Jua';font-size:20px;margin:4px 0 6px;word-break:keep-all}
+.res .sn{font-size:14px;color:#4b403b;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.res .from{font-size:12px;color:var(--muted);margin-top:4px}
+mark{background:#ffe066;color:inherit;border-radius:4px;padding:0 2px}
+.empty{text-align:center;padding:30px 10px}
+.empty img{width:150px}
+.empty p{font-family:'Jua';font-size:22px;margin:10px 0 4px}
+.empty small{color:var(--muted)}
+
+/* ── 뷰어 ── */
+#viewer{position:fixed;inset:0;background:rgba(43,34,32,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.vbox{background:var(--cream);border:var(--line);border-radius:26px;width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.vhead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:var(--line);background:#fff}
+.vhead img{width:40px}
+.vhead .tt{flex:1;min-width:0;font-family:'Jua';font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhead .cnt{font-weight:800;font-size:13px;color:var(--muted)}
+.x{width:40px;height:40px;border-radius:50%;border:var(--line);background:#fff;font-size:20px;font-weight:900;flex:none}
+.vbody{overflow:auto;display:grid;grid-template-columns:1fr 300px}
+.vimg{padding:14px;display:flex;align-items:flex-start;justify-content:center;position:relative}
+.vimg img{width:100%;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:zoom-in}
+.vtxt{padding:14px 16px 16px 4px;font-size:14.5px;line-height:1.65;white-space:pre-line;word-break:keep-all}
+.vtxt h4{font-family:'Jua';font-weight:400;font-size:18px;margin:0 0 6px;color:var(--coral)}
+.vtxt .box{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px}
+.vnav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:var(--line);background:#fff}
+.vnav .go{font-size:17px;padding:7px 18px}
+.vnav .go[disabled]{opacity:.35;pointer-events:none}
+#zoom{position:fixed;inset:0;background:#111;z-index:60;overflow:auto;display:flex}
+#zoom img{width:auto;max-width:none;height:auto;min-width:100%;margin:auto;display:block}
+#zoom .x{position:fixed;top:12px;right:12px}
+
+/* ── 모달 (비번/관리자) ── */
+.modal{position:fixed;inset:0;background:rgba(43,34,32,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px}
+.mbox{background:#fff;border:var(--line);border-radius:26px;width:min(440px,100%);padding:22px;position:relative;max-height:100%;overflow:auto}
+.mbox h3{font-family:'Jua';font-weight:400;font-size:24px;margin:0 0 6px;text-align:center}
+.mbox .pic{display:block;width:100px;margin:0 auto 4px}
+.mbox .field label{width:96px;font-size:17px}
+.mbox .field input{font-size:17px;padding:9px 12px}
+.mbox .x{position:absolute;top:12px;right:12px;width:36px;height:36px;font-size:17px}
+.mrow{display:flex;gap:8px;margin-top:12px}
+.mrow>*{flex:1}
+
+/* ── 관리자 ── */
+#admin .mbox{width:min(980px,100%)}
+.adm-grid{display:grid;grid-template-columns:330px 1fr;gap:16px;margin-top:10px}
+.panel{border:2px solid var(--ink);border-radius:18px;padding:14px;background:#fffaf0}
+.panel h4{font-family:'Jua';font-weight:400;font-size:19px;margin:0 0 8px}
+.panel textarea{width:100%;height:150px;border:2px solid var(--ink);border-radius:12px;padding:8px;font-family:inherit;font-size:13px;resize:vertical}
+.panel small{color:var(--muted);line-height:1.5;display:block}
+.drop{display:block;border:2px dashed var(--orange);border-radius:14px;padding:12px;text-align:center;font-weight:700;background:#fff;margin:8px 0;cursor:pointer;font-size:14px}
+.adm-grid>*{min-width:0}
+.utable-wrap{max-height:430px;overflow:auto;border:2px solid var(--ink);border-radius:14px;background:#fff}
+table.ut{width:100%;border-collapse:collapse;font-size:13.5px}
+.ut th{position:sticky;top:0;background:#ffe3d3;text-align:left;padding:7px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.ut td{padding:6px 8px;border-bottom:1px solid #eee;white-space:nowrap}
+.ut tr.off td{color:#aaa}
+.ut td:last-child{white-space:normal;min-width:120px}
+.ut button{margin:1px 0;border:1.5px solid var(--ink);background:#fff;border-radius:999px;font-size:12px;padding:2px 8px;font-weight:700}
+.ut button.del{border-color:var(--red);color:var(--red)}
+.tag{font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px}
+.tag.y{background:#d3f9d8;color:#2b8a3e}.tag.n{background:#fff0f6;color:#c2255c}
+.admTop{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.admTop input{flex:1;border:2px solid var(--ink);border-radius:999px;padding:7px 14px;font-size:14px}
+.preview{font-size:13px;margin-top:6px;color:#2b8a3e;font-weight:700}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:999px;font-weight:700;z-index:90;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-height:1.6}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  .list{grid-template-columns:repeat(2,1fr)}
+  .vbody{grid-template-columns:1fr}
+  .vtxt{padding:0 14px 16px}
+  .adm-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .brand .t{font-size:19px}.brand img{width:42px}
+  .me .who{display:none}
+  .me .ghost{font-size:12px;padding:5px 9px}
+  .field label{width:66px;font-size:17px}
+  body.demo{padding-top:44px}
+  .searchCard{padding:14px}.searchCard .pic{display:none}
+  .searchCard h1{font-size:21px}
+  .sbox input{font-size:16px;padding:10px 14px}.sbox .go{padding:8px 16px;font-size:17px}
+  .card{border-radius:24px;padding:12px 8px 14px}
+  .card .num{width:38px;height:38px;font-size:21px;top:9px;left:9px}
+  .card .pill{top:42px;left:5px;font-size:12.5px;padding:2px 8px}
+  .card .ch{height:100px}.card .ch img{max-height:100px}
+  .card h3{font-size:21px}
+  .card .go{font-size:15px;padding:6px 14px}
+  .list{grid-template-columns:1fr 1fr;gap:10px}
+  .item .tt{font-size:15px;padding:8px 10px}
+  .res .th{width:96px}.res .tt{font-size:17px}
+  #viewer{padding:0}.vbox{border-radius:0;height:100%;border:0}
+  .vimg{padding:8px}
+}
+</style>
+</head>
+<body>
+
+<div id="demoBar" class="demo hidden">⚠️ 데모 모드 — API_URL 이 비어 있어 이 브라우저 안에서만 동작해요 (관리자: admin / aa1234)</div>
+
+<!-- ═════════ 로그인 ═════════ -->
+<section id="login" class="hidden">
+  <div class="hero">
+    <img src="img/lion.png" alt="">
+    <div class="t">파트너스<br><b>전산</b> 매뉴얼</div>
+    <img src="img/shark.png" alt="">
+  </div>
+  <form class="loginbox" id="loginForm" autocomplete="on">
+    <h2>🔑 지점장님 로그인</h2>
+    <div class="field"><label for="lid">사번</label><input id="lid" inputmode="numeric" autocomplete="username" placeholder="사번 입력"></div>
+    <div class="field"><label for="lpw">비밀번호</label><input id="lpw" type="password" autocomplete="current-password" placeholder="비밀번호"></div>
+    <button class="go" type="submit" id="lbtn">로그인 ▶</button>
+    <div class="err" id="lerr"></div>
+    <div class="hint">✍️ 처음 접속하시면 초기 비밀번호는 <b>1234</b> 예요.<br>등록된 지점장님만 이용할 수 있어요.</div>
+  </form>
+  <img class="loginpeek" src="img/team.png" alt="">
+</section>
+
+<!-- ═════════ 앱 ═════════ -->
+<section id="app" class="hidden">
+  <div class="wrap">
+    <header class="top">
+      <div class="brand" onclick="go('')"><img src="img/lion.png" alt=""><div class="t">파트너스<br><b>전산</b> 매뉴얼</div></div>
+      <div class="me">
+        <span class="who" id="who"></span>
+        <button class="ghost hidden" id="admBtn" onclick="openAdmin()">👑 관리자</button>
+        <button class="ghost" onclick="openPw()">비번변경</button>
+        <button class="ghost" onclick="logout()">로그아웃</button>
+      </div>
+    </header>
+
+    <div class="searchCard">
+      <img class="pic" src="img/detective.png" alt="">
+      <div class="body">
+        <h1>궁금한 <b>전산 용어</b>, 바로 찾아보세요!</h1>
+        <form class="sbox" id="sForm">
+          <input id="q" type="search" placeholder="예) 모바일동의, 승환, 전자서명, 소득조회" enterkeyhint="search">
+          <button class="go" type="submit">🔍 검색</button>
+        </form>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+
+    <div id="view"></div>
+    <footer>본 자료는 사내교육용 자료로 고객에게 교부·배포할 수 없습니다.<br>파트너스 전산 프로세스 (26.11.19 기준)</footer>
+  </div>
+</section>
+
+<!-- 뷰어 -->
+<div id="viewer" class="hidden" onclick="if(event.target===this)closeViewer()">
+  <div class="vbox">
+    <div class="vhead"><img id="vch" src="" alt=""><div class="tt" id="vtt"></div><span class="cnt" id="vcnt"></span><button class="x" onclick="closeViewer()">✕</button></div>
+    <div class="vbody">
+      <div class="vimg"><img id="vimg" src="" alt="" onclick="openZoom()"></div>
+      <div class="vtxt" id="vtxt"></div>
+    </div>
+    <div class="vnav">
+      <button class="go" id="vprev" onclick="step(-1)">◀ 이전</button>
+      <span class="pill" id="vpill"></span>
+      <button class="go" id="vnext" onclick="step(1)">다음 ▶</button>
+    </div>
+  </div>
+</div>
+<div id="zoom" class="hidden" onclick="closeZoom()"><img id="zimg" src="" alt=""><button class="x" onclick="closeZoom()">✕</button></div>
+
+<!-- 비밀번호 변경 -->
+<div id="pwModal" class="modal hidden">
+  <form class="mbox" id="pwForm">
+    <button type="button" class="x" id="pwX" onclick="closePw()">✕</button>
+    <img class="pic" src="img/dont_worry.png" alt="">
+    <h3 id="pwTitle">비밀번호 변경</h3>
+    <div class="hint" id="pwHint" style="margin:0 0 6px"></div>
+    <div class="field"><label>현재 비번</label><input type="password" id="pw0" autocomplete="current-password"></div>
+    <div class="field"><label>새 비번</label><input type="password" id="pw1" autocomplete="new-password" placeholder="4자 이상"></div>
+    <div class="field"><label>새 비번 확인</label><input type="password" id="pw2" autocomplete="new-password"></div>
+    <div class="err" id="pwErr"></div>
+    <div class="mrow"><button type="button" class="ghost" id="pwLater" onclick="closePw()">나중에 할게요</button><button class="go" type="submit" style="font-size:18px">변경하기</button></div>
+  </form>
+</div>
+
+<!-- 관리자 -->
+<div id="admin" class="modal hidden">
+  <div class="mbox">
+    <button class="x" onclick="closeAdmin()">✕</button>
+    <h3>👑 접근 권한 관리</h3>
+    <div class="adm-grid">
+      <div class="panel">
+        <h4>📋 명단 올리기</h4>
+        <small>엑셀 파일을 올리거나, 엑셀에서 <b>사번 · 이름 · 센터</b> 열을 복사해 붙여넣으세요. 새로 등록되는 분은 초기 비밀번호 <b>1234</b>.</small>
+        <label class="drop">📂 엑셀 파일 선택 (.xlsx / .csv)<input type="file" id="xfile" accept=".xlsx,.xls,.csv" hidden></label>
+        <textarea id="paste" placeholder="123456789	홍길동	강남센터&#10;987654321	김메리	서울센터"></textarea>
+        <div class="preview" id="pvw"></div>
+        <div class="mrow">
+          <button class="go" style="font-size:16px;padding:8px 10px" onclick="upload(false)">추가/수정</button>
+        </div>
+        <div class="mrow"><button class="ghost" onclick="upload(true)" title="명단에 없는 지점장은 삭제됩니다">명단으로 전체 교체</button></div>
+        <small style="margin-top:8px">· <b>추가/수정</b>: 기존 인원 유지 + 새 인원 추가<br>· <b>전체 교체</b>: 이번 명단에 없는 지점장은 접근 삭제 (관리자 제외)</small>
+      </div>
+      <div>
+        <div class="admTop"><input id="uf" placeholder="사번·이름·센터 검색" oninput="drawUsers()"><span id="ucount" style="font-weight:800;font-size:14px"></span></div>
+        <div class="utable-wrap"><table class="ut"><thead><tr><th>사번</th><th>이름</th><th>센터</th><th>비번</th><th>최근접속</th><th></th></tr></thead><tbody id="ubody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ════════ 설정 ════════ */
+const API_URL = '';   // ← Apps Script 웹앱 URL (https://script.google.com/macros/s/..../exec)
+
+const CH_STYLE = {
+  start:   {color:'var(--blue)',   img:'lion',       badge:'처음 필수'},
+  consent: {color:'var(--gold)',   img:'shark',      badge:'설계 전 필수'},
+  customer:{color:'var(--pink)',   img:'bunny',      badge:'매일 확인'},
+  design:  {color:'var(--green)',  img:'dino',       badge:'핵심'},
+  inquiry: {color:'var(--purple)', img:'detective',  badge:'조회'},
+  complete:{color:'var(--teal)',   img:'dino_check', badge:'계약 후'},
+  collect: {color:'var(--lion)',   img:'lion_money', badge:'수납'},
+  mobile:  {color:'var(--red)',    img:'tiger',      badge:'모바일'}
+};
+const QUICK = ['모바일동의','고객등록','외국인','직업','가계약조회','알릴의무','심사요청','승환','전자서명','해약환급금','누적조회','소득조회','집금책임액','증권출력','완전판매'];
+
+/* ════════ 상태 ════════ */
+let DATA=null, ME=null, TOKEN=localStorage.getItem('pm_token')||'';
+let ORDER=[], CUR=null, CTX=[];   // 뷰어: 현재 슬라이드, 이전/다음 범위
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[\s\[\]\(\)·&_\-\/.,:!?※★▶●■ⓐⓑⓒⓓⓔ①②③④⑤]/g,'');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ════════ API ════════ */
+async function api(action,payload={}){
+  const body={action,token:TOKEN,...payload};
+  if(!API_URL) return mock(body);
+  try{
+    const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(j.expired){ forceLogout(j.msg); }
+    return j;
+  }catch(e){ return {ok:false,msg:'서버에 연결할 수 없어요. 잠시 후 다시 시도해주세요.'} }
+}
+
+/* 데모용 (API_URL 비었을 때만) */
+function mock(b){
+  const K='pm_demo_users';
+  let U=JSON.parse(localStorage.getItem(K)||'null')||[{id:'admin',name:'김세인',center:'관리자',role:'관리자',pw:'aa1234',status:'사용',changed:true,last:''}];
+  const save=()=>localStorage.setItem(K,JSON.stringify(U));
+  const pub=u=>({id:u.id,name:u.name,center:u.center,role:u.role,mustChange:!u.changed});
+  const me=U.find(u=>'demo-'+u.id===b.token&&u.status!=='중지');
+  const isAdm=me&&me.role==='관리자';
+  const deny={ok:false,msg:'관리자만 사용할 수 있습니다.'};
+  const id=String(b.id||'').replace(/\s/g,'');
+  switch(b.action){
+    case 'login':{const u=U.find(x=>x.id===id); if(!u)return{ok:false,msg:'접근 권한이 없는 사번입니다. 관리자에게 문의해주세요.'};
+      if(u.status==='중지')return{ok:false,msg:'사용이 중지된 계정입니다.'}; if(u.pw!==b.pw)return{ok:false,msg:'비밀번호가 맞지 않습니다.'};
+      u.last=new Date().toLocaleString('ko-KR');save();return{ok:true,token:'demo-'+u.id,user:pub(u)}}
+    case 'me': return me?{ok:true,user:pub(me)}:{ok:false,expired:true};
+    case 'logout': return {ok:true};
+    case 'changePw': if(!me)return{ok:false}; if(me.pw!==b.oldPw)return{ok:false,msg:'현재 비밀번호가 맞지 않습니다.'};
+      if((b.newPw||'').length<4)return{ok:false,msg:'새 비밀번호는 4자 이상으로 해주세요.'}; if(b.newPw==='1234')return{ok:false,msg:'초기 비밀번호(1234)와 다른 비밀번호로 해주세요.'};
+      me.pw=b.newPw;me.changed=true;save();return{ok:true};
+    case 'adminList': if(!isAdm)return deny; return{ok:true,users:U.map(u=>({...pub(u),status:u.status,changed:u.changed,last:u.last}))};
+    case 'adminUpload':{ if(!isAdm)return deny; let a=0,up=0,rm=0; const keep={};
+      (b.users||[]).forEach(n=>{n.id=String(n.id).replace(/\s/g,''); if(!n.id)return; keep[n.id]=1; const u=U.find(x=>x.id===n.id);
+        if(u){if(n.name)u.name=n.name;if(n.center)u.center=n.center;up++} else {U.push({id:n.id,name:n.name,center:n.center,role:'지점장',pw:'1234',status:'사용',changed:false,last:''});a++}});
+      if(b.replace){const L=U.length;U=U.filter(u=>u.role==='관리자'||keep[u.id]);rm=L-U.length} save(); return{ok:true,added:a,updated:up,removed:rm}}
+    case 'adminReset':{ if(!isAdm)return deny; const u=U.find(x=>x.id===b.id); u.pw='1234';u.changed=false;save();return{ok:true}}
+    case 'adminToggle':{ if(!isAdm)return deny; const u=U.find(x=>x.id===b.id); if(u.role==='관리자')return{ok:false,msg:'관리자 계정은 중지할 수 없습니다.'}; u.status=u.status==='중지'?'사용':'중지';save();return{ok:true}}
+    case 'adminDelete':{ if(!isAdm)return deny; if(b.id===me.id)return{ok:false,msg:'본인 계정은 삭제할 수 없습니다.'}; U=U.filter(x=>x.id!==b.id);save();return{ok:true}}
+  }
+  return {ok:false,msg:'?'};
+}
+
+/* ════════ 로그인 ════════ */
+$('#loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const id=$('#lid').value.trim(), pw=$('#lpw').value;
+  if(!id||!pw){$('#lerr').textContent='사번과 비밀번호를 입력해주세요.';return}
+  const b=$('#lbtn'); b.disabled=true; b.innerHTML='<span class="spin"></span> 확인 중';
+  const r=await api('login',{id,pw});
+  b.disabled=false; b.textContent='로그인 ▶';
+  if(!r.ok){$('#lerr').textContent=r.msg||'로그인 실패';return}
+  TOKEN=r.token; localStorage.setItem('pm_token',TOKEN); localStorage.setItem('pm_lastid',id);
+  $('#lpw').value=''; $('#lerr').textContent='';
+  enter(r.user);
+  if(r.user.mustChange) openPw(true);
+};
+function enter(u){
+  ME=u;
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#who').textContent=`${u.center?u.center+' · ':''}${u.name} 님`;
+  $('#admBtn').classList.toggle('hidden',u.role!=='관리자');
+  route();
+}
+function showLogin(){
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  closeViewer(true); $('#lid').value=localStorage.getItem('pm_lastid')||'';
+  setTimeout(()=>($('#lid').value?$('#lpw'):$('#lid')).focus(),50);
+}
+async function logout(){ await api('logout'); forceLogout('로그아웃 되었어요.') }
+function forceLogout(msg){ TOKEN=''; ME=null; localStorage.removeItem('pm_token'); showLogin(); if(msg)$('#lerr').textContent=msg }
+
+/* ════════ 비밀번호 ════════ */
+function openPw(first){
+  $('#pwModal').classList.remove('hidden'); ['#pw0','#pw1','#pw2'].forEach(s=>$(s).value=''); $('#pwErr').textContent='';
+  $('#pwTitle').textContent=first?'반가워요! 비밀번호를 바꿔주세요':'비밀번호 변경';
+  $('#pwHint').innerHTML=first?'지금은 초기 비밀번호(1234)예요.<br>나만 아는 비밀번호로 바꿔두면 안전해요.':'';
+  if(first)$('#pw0').value='1234';
+  setTimeout(()=>(first?$('#pw1'):$('#pw0')).focus(),50);
+}
+function closePw(){ $('#pwModal').classList.add('hidden') }
+$('#pwForm').onsubmit=async e=>{
+  e.preventDefault();
+  const o=$('#pw0').value,n=$('#pw1').value,n2=$('#pw2').value;
+  if(n!==n2){$('#pwErr').textContent='새 비밀번호가 서로 달라요.';return}
+  const r=await api('changePw',{oldPw:o,newPw:n});
+  if(!r.ok){$('#pwErr').textContent=r.msg;return}
+  ME.mustChange=false; closePw(); toast('🎉 비밀번호가 변경되었어요!');
+};
+
+/* ════════ 데이터 ════════ */
+async function loadData(){
+  const r=await fetch('data.json?v=261119'); DATA=await r.json();
+  DATA.byN={}; DATA.slides.forEach(s=>{DATA.byN[s.n]=s; s._t=norm(s.title); s._x=norm(s.text); s._k=norm(s.kw)});
+  DATA.byCh={}; DATA.chapters.forEach((c,i)=>{c.idx=i+1; DATA.byCh[c.id]=c; c.list=c.slides.map(n=>DATA.byN[n]).filter(Boolean)});
+  ORDER=DATA.chapters.flatMap(c=>c.slides);
+  $('#chips').innerHTML=QUICK.map(k=>`<button class="chip" onclick="go('q/'+encodeURIComponent('${k}'))">#${k}</button>`).join('');
+}
+const thumb=n=>`slides/thumb/${String(n).padStart(2,'0')}.jpg`;
+const full=n=>`slides/${String(n).padStart(2,'0')}.jpg`;
+const chImg=id=>`img/${CH_STYLE[id].img}.png`;
+
+/* ════════ 라우팅 ════════ */
+function go(h){ location.hash=h?'#/'+h:'#/' }
+window.addEventListener('hashchange',route);
+function route(){
+  if(!ME||!DATA) return;
+  const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));
+  const [kind,...rest]=h.split('/'); const arg=rest.join('/');
+  if(kind==='ch'&&DATA.byCh[arg]) return showChapter(arg);
+  if(kind==='q') return showSearch(arg);
+  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()) showChapter(s.ch,true); return openViewer(+arg) }
+  showHome();
+}
+
+/* ════════ 홈 (챕터 카드) ════════ */
+function showHome(){
+  closeViewer(true); $('#q').value=''; $('#view').dataset.ch='';
+  $('#view').innerHTML=`<div class="sec">📚 전산 챕터 바로가기</div><div class="grid">`+
+    DATA.chapters.map(c=>{const st=CH_STYLE[c.id];return `
+    <div class="card" onclick="go('ch/${c.id}')">
+      <div class="num" style="background:${st.color}">${c.idx}</div>
+      <span class="pill" style="background:${st.color}">${st.badge}</span>
+      <div class="ch"><img src="${chImg(c.id)}" alt="" loading="lazy"></div>
+      <h3>${esc(c.name)}</h3>
+      <div class="sub">📄 화면 ${c.list.length}장</div>
+      <button class="go">바로가기 ▶</button>
+    </div>`}).join('')+`</div>`;
+  window.scrollTo({top:0});
+}
+function tabsHtml(active){
+  return `<div class="tabs"><button class="tab" onclick="go('')"><img src="img/lion_hello.png" alt="">홈</button>`+
+    DATA.chapters.map(c=>{const st=CH_STYLE[c.id];return `<button class="tab ${c.id===active?'on':''}" style="${c.id===active?'background:'+st.color:''}" onclick="go('ch/${c.id}')"><img src="${chImg(c.id)}" alt="">${c.idx}. ${esc(c.name)}</button>`}).join('')+`</div>`;
+}
+
+/* ════════ 챕터 ════════ */
+function showChapter(id,keepViewer){
+  if(!keepViewer) closeViewer(true);
+  const c=DATA.byCh[id], st=CH_STYLE[id];
+  $('#view').dataset.ch=id; $('#q').value='';
+  $('#view').innerHTML=tabsHtml(id)+`
+    <div class="chHead"><img src="${chImg(id)}" alt=""><div><h2><span style="color:${st.color}">${c.idx}.</span> ${esc(c.name)}</h2><p>화면 ${c.list.length}장 · 카드를 누르면 크게 볼 수 있어요</p></div></div>
+    <div class="list">`+c.list.map(s=>`
+      <div class="item" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"><span class="no">p.${s.n}</span></div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`;
+  CTX=c.slides;
+  if(!keepViewer){ const t=$('.tabs .on'); t&&t.scrollIntoView({inline:'center',block:'nearest'}); window.scrollTo({top:0}) }
+}
+
+/* ════════ 검색 ════════ */
+$('#sForm').onsubmit=e=>{e.preventDefault(); const q=$('#q').value.trim(); if(q) go('q/'+encodeURIComponent(q)); $('#q').blur()};
+function search(q){
+  const terms=q.split(/\s+/).map(norm).filter(Boolean); const whole=norm(q);
+  if(!terms.length) return [];
+  const out=[];
+  for(const s of DATA.slides){
+    if(s.n===1) continue;
+    let score=0, ok=true;
+    for(const t of terms){
+      const sc=(s._t.includes(t)?10:0)+(s._x.includes(t)?4:0)+(s._k.includes(t)?1:0);
+      if(!sc){ok=false;break} score+=sc;
+    }
+    if(!ok && terms.length>1 && whole){ // "소득 조회" → "소득조회" 처럼 붙여서도 시도
+      score=(s._t.includes(whole)?10:0)+(s._x.includes(whole)?4:0)+(s._k.includes(whole)?1:0); ok=score>0;
+    }
+    if(ok) out.push({s,score});
+  }
+  return out.sort((a,b)=>b.score-a.score||a.s.n-b.s.n).map(x=>x.s);
+}
+function hl(text,q){
+  let h=esc(text); const terms=q.split(/\s+/).filter(Boolean).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  terms.forEach(t=>{ const re=new RegExp('('+t.split('').join('\\s*')+')','gi'); h=h.replace(re,'<mark>$1</mark>') });
+  return h;
+}
+function snippet(s,q){
+  const txt=s.text||''; if(!txt) return '';
+  const t=q.split(/\s+/)[0]; const i=txt.replace(/\s/g,'').toLowerCase().indexOf(norm(t));
+  if(i<0) return txt.slice(0,140);
+  // 공백 제거 인덱스를 원문 인덱스로 근사 변환
+  let cnt=0,pos=0; for(;pos<txt.length&&cnt<i;pos++) if(!/\s/.test(txt[pos])) cnt++;
+  const a=Math.max(0,pos-50); return (a?'… ':'')+txt.slice(a,pos+120);
+}
+function showSearch(q){
+  closeViewer(true); $('#q').value=q; $('#view').dataset.ch='';
+  const res=search(q); CTX=res.map(s=>s.n);
+  let html=tabsHtml('')+`<div class="sec">🔍 “${esc(q)}” 검색 결과 <span style="color:var(--coral)">${res.length}건</span></div>`;
+  if(!res.length){
+    html+=`<div class="empty"><img src="img/cat_sad.png" alt=""><p>앗, 찾는 내용이 없어요</p><small>띄어쓰기 없이 짧은 단어로 다시 검색해보세요 (예: 전자서명, 고지)</small></div>`;
+  } else {
+    html+=`<div class="results">`+res.map(s=>{const c=DATA.byCh[s.ch],st=CH_STYLE[s.ch];const sn=snippet(s,q);
+      const fromKw=!norm(s.title+s.text).includes(norm(q.split(/\s+/)[0]));
+      return `<div class="res" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"></div><div class="info">
+        <span class="pill" style="background:${st.color};font-size:13px">${c.idx}. ${esc(c.name)}</span>
+        <div class="tt">${hl(s.title,q)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${s.n}</small></div>
+        <div class="sn">${hl(sn,q)}</div>${fromKw?'<div class="from">🖼️ 화면 캡처 속 글자에서 찾았어요</div>':''}</div></div>`}).join('')+`</div>`;
+  }
+  $('#view').innerHTML=html; window.scrollTo({top:0});
+}
+
+/* ════════ 뷰어 ════════ */
+function openViewer(n){
+  const s=DATA.byN[n]; if(!s) return; CUR=n;
+  if(!CTX.includes(n)) CTX=DATA.byCh[s.ch].slides;
+  const c=DATA.byCh[s.ch], st=CH_STYLE[s.ch], q=$('#q').value.trim();
+  $('#vch').src=chImg(s.ch); $('#vtt').textContent=s.title; $('#vimg').src=full(n);
+  const i=CTX.indexOf(n); $('#vcnt').textContent=`${i+1} / ${CTX.length}`;
+  $('#vpill').textContent=`${c.idx}. ${c.name}`; $('#vpill').style.background=st.color;
+  $('#vprev').disabled=i<=0; $('#vnext').disabled=i>=CTX.length-1;
+  $('#vtxt').innerHTML=s.text?`<h4>📌 화면 설명</h4><div class="box">${q?hl(s.text,q):esc(s.text)}</div>`:`<h4>📌 화면 설명</h4><div class="box" style="color:var(--muted)">이미지를 눌러 크게 확대해 보세요.</div>`;
+  $('#viewer').classList.remove('hidden'); document.body.style.overflow='hidden';
+  [CTX[i-1],CTX[i+1]].forEach(m=>{if(m){const im=new Image();im.src=full(m)}});
+}
+function step(d){ const i=CTX.indexOf(CUR)+d; if(CTX[i]!=null) history.replaceState(null,'','#/s/'+CTX[i]), openViewer(CTX[i]) }
+function closeViewer(silent){
+  if($('#viewer').classList.contains('hidden')) return;
+  $('#viewer').classList.add('hidden'); document.body.style.overflow=''; CUR=null;
+  if(silent!==true){ const ch=$('#view').dataset.ch; const q=$('#q').value.trim();
+    history.replaceState(null,'',ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); }
+}
+function openZoom(){ $('#zimg').src=$('#vimg').src; $('#zoom').classList.remove('hidden') }
+function closeZoom(){ $('#zoom').classList.add('hidden') }
+document.addEventListener('keydown',e=>{
+  if(!$('#zoom').classList.contains('hidden')){ if(e.key==='Escape') closeZoom(); return }
+  if($('#viewer').classList.contains('hidden')) return;
+  if(e.key==='ArrowLeft') step(-1); else if(e.key==='ArrowRight') step(1); else if(e.key==='Escape') closeViewer();
+});
+(()=>{ let x0=null; const v=$('#viewer');
+  v.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  v.addEventListener('touchend',e=>{ if(x0==null)return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>60) step(dx<0?1:-1); x0=null });
+})();
+
+/* ════════ 관리자 ════════ */
+let USERS=[], PENDING=[];
+async function openAdmin(){ $('#admin').classList.remove('hidden'); await refreshUsers() }
+function closeAdmin(){ $('#admin').classList.add('hidden') }
+async function refreshUsers(){
+  $('#ubody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px">불러오는 중…</td></tr>';
+  const r=await api('adminList'); if(!r.ok){toast(r.msg);return}
+  USERS=r.users; drawUsers();
+}
+function drawUsers(){
+  const f=norm($('#uf').value);
+  const L=USERS.filter(u=>!f||norm(u.id+u.name+u.center).includes(f));
+  $('#ucount').textContent=`${L.length} / ${USERS.length}명`;
+  $('#ubody').innerHTML=L.map(u=>`<tr class="${u.status==='중지'?'off':''}">
+    <td>${esc(u.id)}</td><td>${esc(u.name)}${u.role==='관리자'?' 👑':''}</td><td>${esc(u.center)}</td>
+    <td><span class="tag ${u.changed?'y':'n'}">${u.changed?'변경완료':'초기비번'}</span></td><td>${esc(u.last||'-')}</td>
+    <td>${u.role==='관리자'?'':`<button onclick="adm('adminReset','${esc(u.id)}','${esc(u.name)}님 비밀번호를 1234로 초기화할까요?')">비번초기화</button>
+      <button onclick="adm('adminToggle','${esc(u.id)}')">${u.status==='중지'?'사용재개':'사용중지'}</button>
+      <button class="del" onclick="adm('adminDelete','${esc(u.id)}','${esc(u.name)}님의 접근 권한을 삭제할까요?')">삭제</button>`}</td></tr>`).join('')
+    ||'<tr><td colspan="6" style="text-align:center;padding:20px">등록된 인원이 없어요</td></tr>';
+}
+async function adm(action,id,ask){ if(ask&&!confirm(ask))return; const r=await api(action,{id}); if(!r.ok){toast(r.msg);return} toast('처리되었어요'); refreshUsers() }
+
+function parseRows(rows){
+  // 헤더가 있으면 '사번','이름','센터' 열을 찾아서 사용, 없으면 1~3열
+  if(!rows.length) return [];
+  let iId=0,iName=1,iCen=2,start=0;
+  const h=rows[0].map(x=>norm(x));
+  const fi=(...ks)=>h.findIndex(c=>ks.some(k=>c.includes(k)));
+  if(fi('사번','코드','id')>=0||fi('이름','성명')>=0){
+    iId=fi('사번','코드','id'); iName=fi('이름','성명'); iCen=fi('센터','소속','지점'); start=1;
+    if(iId<0) iId=0;
+  }
+  return rows.slice(start).map(r=>({id:String(r[iId]??'').replace(/\s/g,'').replace(/\.0$/,''),name:String(iName>=0?r[iName]??'':'').trim(),center:String(iCen>=0?r[iCen]??'':'').trim()}))
+    .filter(u=>/^[0-9A-Za-z]+$/.test(u.id));
+}
+$('#paste').oninput=()=>{ PENDING=parseRows($('#paste').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/\t|,/))); preview() };
+function preview(){ $('#pvw').textContent=PENDING.length?`✅ ${PENDING.length}명 인식됨 (예: ${PENDING.slice(0,2).map(u=>u.name||u.id).join(', ')}…)`:'' }
+$('#xfile').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  if(!window.XLSX){ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}) }
+  const wb=XLSX.read(await f.arrayBuffer());
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
+  PENDING=parseRows(rows); $('#paste').value=PENDING.map(u=>[u.id,u.name,u.center].join('\t')).join('\n'); preview(); e.target.value='';
+};
+async function upload(replace){
+  if(!PENDING.length){toast('먼저 명단을 붙여넣거나 엑셀을 올려주세요');return}
+  if(replace&&!confirm(`명단 ${PENDING.length}명으로 전체 교체할까요?\n이번 명단에 없는 지점장은 접근이 삭제됩니다.`))return;
+  const r=await api('adminUpload',{users:PENDING,replace});
+  if(!r.ok){toast(r.msg);return}
+  toast(`추가 ${r.added}명 · 수정 ${r.updated}명${replace?` · 삭제 ${r.removed}명`:''}`);
+  PENDING=[]; $('#paste').value=''; preview(); refreshUsers();
+}
+
+/* ════════ 시작 ════════ */
+(async()=>{
+  if(!API_URL){ $('#demoBar').classList.remove('hidden'); document.body.classList.add('demo') }
+  await loadData();
+  if(TOKEN){ const r=await api('me'); if(r.ok) return enter(r.user) }
+  forceLogout('');
+})();
+</script>
+</body>
+</html>
