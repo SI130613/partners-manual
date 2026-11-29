@@ -100,6 +100,15 @@ body.isdemo{padding-top:30px}
 .tab img{width:36px;height:36px;object-fit:contain;flex:none}
 .tab.on{color:#fff;border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
 .tab.on:hover{filter:brightness(1.05)}
+.chnav{display:flex;gap:14px;margin:26px 0 6px}
+.chnav button{flex:1;display:flex;align-items:center;gap:12px;background:#fff;border:var(--line);border-radius:22px;padding:12px 16px;box-shadow:0 6px 0 var(--shadow);text-align:left;color:var(--ink);transition:transform .12s;min-width:0}
+.chnav button:hover{transform:translateY(-3px)}
+.chnav button.nx{justify-content:flex-end;text-align:right}
+.chnav img{width:58px;height:58px;object-fit:contain;flex:none}
+.chnav small{display:block;font-weight:800;color:var(--muted);font-size:13px}
+.chnav b{display:block;font-family:'Jua';font-weight:400;font-size:21px;word-break:keep-all}
+.chnav .sp{flex:1}
+.vnav .go.chjump{background:linear-gradient(180deg,#5fd07a,#2f9e44);font-size:15.5px}
 .chHead{display:flex;align-items:center;gap:14px;margin:0 4px 14px}
 .chHead img{width:78px}
 .chHead h2{font-family:'Jua';font-weight:400;font-size:32px;margin:0}
@@ -633,6 +642,13 @@ function tabsHtml(active){
   return `<nav class="tabs"><div class="ttl">📚 전산 챕터</div><button class="tab" onclick="go('')"><img src="img/lion_hello.png" alt="">홈</button><button class="tab ${active==='memo'?'on':''}" style="${active==='memo'?'background:#e0a800':''}" onclick="go('memo')"><img src="img/dino_check.png" alt="">📝 내 메모 (<span id="sideMemoCnt">${Object.keys(MEMOS).length}</span>)</button>`+
     DATA.chapters.map(c=>{const st=CH_STYLE[c.id];return `<button class="tab ${c.id===active?'on':''}" style="${c.id===active?'background:'+st.color:''}" onclick="go('ch/${c.id}')"><img src="${chImg(c.id)}" alt="">${c.idx}. ${esc(c.name)}</button>`}).join('')+`</nav>`;
 }
+function chNb(id){ const i=DATA.chapters.findIndex(c=>c.id===id); return {prev:DATA.chapters[i-1]||null,next:DATA.chapters[i+1]||null} }
+function chNavHtml(id){
+  const {prev,next}=chNb(id);
+  const btn=(c,dir)=>c?`<button class="${dir==='n'?'nx':''}" onclick="go('ch/${c.id}')">${dir==='p'?`<img src="${chImg(c.id)}" alt="">`:''}<span><small>${dir==='p'?'◀ 이전 챕터':'다음 챕터 ▶'}</small><b>${c.idx}. ${esc(c.name)}</b></span>${dir==='n'?`<img src="${chImg(c.id)}" alt="">`:''}</button>`
+    :(dir==='n'?`<button class="nx" onclick="go('')"><span><small>마지막 챕터예요</small><b>🏠 처음 화면으로</b></span><img src="img/lion_hello.png" alt=""></button>`:'<span class="sp"></span>');
+  return `<div class="chnav">${btn(prev,'p')}${btn(next,'n')}</div>`;
+}
 const withSide=(active,inner)=>`<div class="layout">${tabsHtml(active)}<div class="main">${inner}</div></div>`;
 
 /* ════════ 챕터 ════════ */
@@ -643,7 +659,7 @@ function showChapter(id,keepViewer){
   $('#view').innerHTML=withSide(id,`
     <div class="chHead"><img src="${chImg(id)}" alt=""><div><h2><span style="color:${st.color}">${c.idx}.</span> ${esc(c.name)}</h2><p>화면 ${c.list.length}장 · 카드를 누르면 크게 볼 수 있어요</p></div></div>
     <div class="list">`+c.list.map(s=>`
-      <div class="item" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"><span class="no">p.${s.n}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`);
+      <div class="item" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"><span class="no">p.${s.n}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`+chNavHtml(id));
   CTX=c.slides;
   if(!keepViewer){ window.scrollTo({top:0}); const t=$('.tabs .on'); if(t&&innerWidth<=900) t.parentNode.scrollLeft=t.offsetLeft-40 }
 }
@@ -708,7 +724,12 @@ function openViewer(n){
   $('#vch').src=chImg(s.ch); $('#vtt').textContent=s.title; $('#vimg').src=full(n);
   const i=CTX.indexOf(n); $('#vcnt').textContent=`${i+1} / ${CTX.length}`;
   $('#vpill').textContent=`${c.idx}. ${c.name}`; $('#vpill').style.background=st.color;
-  $('#vprev').disabled=i<=0; $('#vnext').disabled=i>=CTX.length-1;
+  const chMode=chapterMode(), nb=chMode?chNb(s.ch):{};
+  const vp=$('#vprev'), vn=$('#vnext');
+  vp.classList.remove('chjump'); vn.classList.remove('chjump'); vp.textContent='◀ 이전'; vn.textContent='다음 ▶';
+  vp.disabled=i<=0; vn.disabled=i>=CTX.length-1;
+  if(chMode&&i>=CTX.length-1&&nb.next){ vn.disabled=false; vn.classList.add('chjump'); vn.textContent=`${nb.next.idx}. ${nb.next.name} 보기 ▶` }
+  if(chMode&&i<=0&&nb.prev){ vp.disabled=false; vp.classList.add('chjump'); vp.textContent=`◀ ${nb.prev.idx}. ${nb.prev.name}` }
   const H=t=>q?hl(t,q):esc(t);
   const qHit=!!q&&norm(s.text).includes(norm(q.split(/\s+/)[0]));
   $('#vtxt').innerHTML=(s.notes?`<h4>💡 참고 설명</h4><div class="box memo">${H(s.notes)}</div>`:'')
@@ -718,7 +739,17 @@ function openViewer(n){
   $('#viewer').classList.remove('hidden'); document.body.style.overflow='hidden';
   [CTX[i-1],CTX[i+1]].forEach(m=>{if(m){const im=new Image();im.src=full(m)}});
 }
-function step(d){ const i=CTX.indexOf(CUR)+d; if(CTX[i]!=null) history.replaceState(null,'','#/s/'+CTX[i]), openViewer(CTX[i]) }
+function chapterMode(){ const ch=$('#view').dataset.ch; return !!ch&&DATA.byCh[ch]&&CTX===DATA.byCh[ch].slides }
+function step(d){
+  const i=CTX.indexOf(CUR)+d;
+  if(CTX[i]!=null){ history.replaceState(null,'','#/s/'+CTX[i]); return openViewer(CTX[i]) }
+  if(!chapterMode()) return;
+  const nb=chNb($('#view').dataset.ch), c=d>0?nb.next:nb.prev; if(!c) return;
+  showChapter(c.id,true);                         // 뒤쪽 목록도 다음 챕터로
+  const t=d>0?c.slides[0]:c.slides[c.slides.length-1];
+  history.replaceState(null,'','#/s/'+t); openViewer(t);
+  toast(`${c.idx}. ${c.name} 챕터로 넘어왔어요`);
+}
 function closeViewer(silent){
   if($('#viewer').classList.contains('hidden')) return;
   $('#viewer').classList.add('hidden'); document.body.style.overflow=''; CUR=null; MEMO_EDIT=false;
