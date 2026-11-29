@@ -56,7 +56,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .brand{display:flex;align-items:center;gap:8px;cursor:pointer}
 .brand img{width:52px}
 .brand .t{font-family:'Jua';font-size:24px;line-height:1.05;white-space:nowrap}
-body.demo{padding-top:30px}
+body.isdemo{padding-top:30px}
 .brand .t b{color:var(--coral);font-weight:400}
 .me{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .me .who{font-weight:800;font-size:14px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:5px 12px}
@@ -91,12 +91,16 @@ body.demo{padding-top:30px}
 .card .go{font-size:18px;padding:8px 20px}
 
 /* ── 챕터 탭 ── */
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:thin;position:sticky;top:0;z-index:5;
-  background:linear-gradient(180deg,var(--cream) 75%,rgba(255,247,234,0))}
-.tab{flex:none;display:flex;align-items:center;gap:6px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:5px 14px 5px 6px;font-family:'Jua';font-size:17px;color:var(--ink)}
-.tab img{width:30px;height:30px;object-fit:contain}
-.tab.on{color:#fff;box-shadow:0 3px 0 var(--ink)}
-.chHead{display:flex;align-items:center;gap:14px;margin:6px 4px 14px}
+.layout{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start;margin-top:18px}
+.layout>.main{min-width:0}
+.tabs{display:flex;flex-direction:column;gap:6px;position:sticky;top:14px;background:#fff;border:var(--line);border-radius:26px;padding:14px 12px;box-shadow:0 7px 0 var(--shadow);max-height:calc(100vh - 28px);overflow-y:auto}
+.tabs .ttl{font-family:'Jua';font-size:18px;margin:2px 6px 6px;color:var(--muted)}
+.tab{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:2px solid transparent;background:transparent;border-radius:16px;padding:6px 10px 6px 6px;font-family:'Jua';font-size:17px;color:var(--ink);line-height:1.2;word-break:keep-all}
+.tab:hover{background:#fff3e6;border-color:#f2d6b8}
+.tab img{width:36px;height:36px;object-fit:contain;flex:none}
+.tab.on{color:#fff;border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.tab.on:hover{filter:brightness(1.05)}
+.chHead{display:flex;align-items:center;gap:14px;margin:0 4px 14px}
 .chHead img{width:78px}
 .chHead h2{font-family:'Jua';font-weight:400;font-size:32px;margin:0}
 .chHead p{margin:2px 0 0;color:var(--muted);font-weight:600}
@@ -190,13 +194,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
   .vbody{grid-template-columns:1fr}
   .vtxt{padding:0 14px 16px}
   .adm-grid{grid-template-columns:1fr}
+  .layout{grid-template-columns:1fr;gap:6px;margin-top:8px}
+  .tabs{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:8px;border-radius:20px;top:0;z-index:5;max-height:none}
+  .tabs .ttl{display:none}
+  .tab{width:auto;flex:none;border-color:var(--ink);background:#fff;border-radius:999px;padding:4px 12px 4px 4px;font-size:15px}
+  .tab img{width:28px;height:28px}
 }
 @media (max-width:560px){
   .brand .t{font-size:19px}.brand img{width:42px}
   .me .who{display:none}
   .me .ghost{font-size:12px;padding:5px 9px}
   .field label{width:66px;font-size:17px}
-  body.demo{padding-top:44px}
+  body.isdemo{padding-top:44px}
   .searchCard{padding:14px}.searchCard .pic{display:none}
   .searchCard h1{font-size:21px}
   .sbox input{font-size:16px;padding:10px 14px}.sbox .go{padding:8px 16px;font-size:17px}
@@ -481,21 +490,22 @@ function showHome(){
   window.scrollTo({top:0});
 }
 function tabsHtml(active){
-  return `<div class="tabs"><button class="tab" onclick="go('')"><img src="img/lion_hello.png" alt="">홈</button>`+
-    DATA.chapters.map(c=>{const st=CH_STYLE[c.id];return `<button class="tab ${c.id===active?'on':''}" style="${c.id===active?'background:'+st.color:''}" onclick="go('ch/${c.id}')"><img src="${chImg(c.id)}" alt="">${c.idx}. ${esc(c.name)}</button>`}).join('')+`</div>`;
+  return `<nav class="tabs"><div class="ttl">📚 전산 챕터</div><button class="tab" onclick="go('')"><img src="img/lion_hello.png" alt="">홈</button>`+
+    DATA.chapters.map(c=>{const st=CH_STYLE[c.id];return `<button class="tab ${c.id===active?'on':''}" style="${c.id===active?'background:'+st.color:''}" onclick="go('ch/${c.id}')"><img src="${chImg(c.id)}" alt="">${c.idx}. ${esc(c.name)}</button>`}).join('')+`</nav>`;
 }
+const withSide=(active,inner)=>`<div class="layout">${tabsHtml(active)}<div class="main">${inner}</div></div>`;
 
 /* ════════ 챕터 ════════ */
 function showChapter(id,keepViewer){
   if(!keepViewer) closeViewer(true);
   const c=DATA.byCh[id], st=CH_STYLE[id];
   $('#view').dataset.ch=id; $('#q').value='';
-  $('#view').innerHTML=tabsHtml(id)+`
+  $('#view').innerHTML=withSide(id,`
     <div class="chHead"><img src="${chImg(id)}" alt=""><div><h2><span style="color:${st.color}">${c.idx}.</span> ${esc(c.name)}</h2><p>화면 ${c.list.length}장 · 카드를 누르면 크게 볼 수 있어요</p></div></div>
     <div class="list">`+c.list.map(s=>`
-      <div class="item" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"><span class="no">p.${s.n}</span></div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`;
+      <div class="item" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"><span class="no">p.${s.n}</span></div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`);
   CTX=c.slides;
-  if(!keepViewer){ const t=$('.tabs .on'); t&&t.scrollIntoView({inline:'center',block:'nearest'}); window.scrollTo({top:0}) }
+  if(!keepViewer){ window.scrollTo({top:0}); const t=$('.tabs .on'); if(t&&innerWidth<=900) t.parentNode.scrollLeft=t.offsetLeft-40 }
 }
 
 /* ════════ 검색 ════════ */
@@ -534,7 +544,7 @@ function snippet(s,q){
 function showSearch(q){
   closeViewer(true); $('#q').value=q; $('#view').dataset.ch='';
   const res=search(q); CTX=res.map(s=>s.n);
-  let html=tabsHtml('')+`<div class="sec">🔍 “${esc(q)}” 검색 결과 <span style="color:var(--coral)">${res.length}건</span></div>`;
+  let html=`<div class="sec" style="margin-top:4px">🔍 “${esc(q)}” 검색 결과 <span style="color:var(--coral)">${res.length}건</span></div>`;
   if(!res.length){
     html+=`<div class="empty"><img src="img/cat_sad.png" alt=""><p>앗, 찾는 내용이 없어요</p><small>띄어쓰기 없이 짧은 단어로 다시 검색해보세요 (예: 전자서명, 고지)</small></div>`;
   } else {
@@ -545,7 +555,7 @@ function showSearch(q){
         <div class="tt">${hl(s.title,q)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${s.n}</small></div>
         <div class="sn">${hl(sn,q)}</div>${fromKw?'<div class="from">🖼️ 화면 캡처 속 글자에서 찾았어요</div>':''}</div></div>`}).join('')+`</div>`;
   }
-  $('#view').innerHTML=html; window.scrollTo({top:0});
+  $('#view').innerHTML=withSide('',html); window.scrollTo({top:0});
 }
 
 /* ════════ 뷰어 ════════ */
@@ -636,7 +646,7 @@ async function upload(replace){
 
 /* ════════ 시작 ════════ */
 (async()=>{
-  if(!API_URL){ $('#demoBar').classList.remove('hidden'); document.body.classList.add('demo') }
+  if(!API_URL){ $('#demoBar').classList.remove('hidden'); document.body.classList.add('isdemo') }
   await loadData();
   if(TOKEN){ const r=await api('me'); if(r.ok) return enter(r.user) }
   forceLogout('');
