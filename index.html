@@ -120,6 +120,26 @@ body.isdemo{padding-top:30px}
 .res .tt{font-family:'Jua';font-size:20px;margin:4px 0 6px;word-break:keep-all}
 .res .sn{font-size:14px;color:#4b403b;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 .res .from{font-size:12px;color:var(--muted);margin-top:4px}
+/* 개인 메모 */
+.mbadge{display:inline-block;background:#fff3bf;color:#8a5a00;border:2px solid #e0a800;font-weight:800;font-size:12.5px;border-radius:999px;padding:2px 9px;margin-left:4px;vertical-align:middle}
+details.mm{margin-top:8px;background:#fffbe6;border:2px dashed #e0a800;border-radius:14px;padding:6px 12px;cursor:default}
+details.mm summary{cursor:pointer;font-weight:800;font-size:13.5px;color:#8a5a00;list-style:none;display:flex;align-items:center;gap:6px}
+details.mm summary::-webkit-details-marker{display:none}
+details.mm summary::after{content:'펼치기 ▾';margin-left:auto;font-size:12px;color:#b08200}
+details.mm[open] summary::after{content:'접기 ▴'}
+.mmtxt{white-space:pre-line;font-size:14px;line-height:1.6;margin:6px 0 4px;overflow-wrap:anywhere}
+.mmdate{font-size:11.5px;color:#a08a5a}
+.item .mbadge{position:absolute;right:10px;top:10px;margin:0}
+.vmemo{margin-top:14px}
+.vmemo details.mm{margin-top:6px;padding:8px 14px}
+.vmemo details.mm summary{font-family:'Jua';font-weight:400;font-size:18px;color:#b07000}
+.vmemo textarea{width:100%;min-height:130px;border:2px solid var(--ink);border-radius:12px;padding:10px;font-family:inherit;font-size:14.5px;line-height:1.6;resize:vertical;margin-top:6px}
+.mmbtns{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.mmbtns button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.mmbtns .save{background:var(--orange);color:#fff}
+.mmbtns .del{border-color:var(--red);color:var(--red)}
+.mmadd{width:100%;border:2px dashed #e0a800;background:#fffbe6;color:#8a5a00;border-radius:14px;padding:10px;font-weight:800;font-size:14px;margin-top:6px}
+.mmadd:hover{background:#fff3bf}
 mark{background:#ffe066;color:inherit;border-radius:4px;padding:0 2px}
 .empty{text-align:center;padding:30px 10px}
 .empty img{width:150px}
@@ -134,10 +154,16 @@ mark{background:#ffe066;color:inherit;border-radius:4px;padding:0 2px}
 .vhead .tt{flex:1;min-width:0;font-family:'Jua';font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vhead .cnt{font-weight:800;font-size:13px;color:var(--muted)}
 .x{width:40px;height:40px;border-radius:50%;border:var(--line);background:#fff;font-size:20px;font-weight:900;flex:none}
-.vbody{overflow:auto;display:grid;grid-template-columns:1fr 300px}
+.vbody{overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 340px}
 .vimg{padding:14px;display:flex;align-items:flex-start;justify-content:center;position:relative}
 .vimg img{width:100%;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:zoom-in}
-.vtxt{padding:14px 16px 16px 4px;font-size:14.5px;line-height:1.65;white-space:pre-line;word-break:keep-all}
+.vtxt{padding:14px 16px 16px 4px;font-size:14.5px;line-height:1.65;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+.vtxt .box+h4{margin-top:14px}
+.vtxt .box.memo{background:#fffbe6;border-style:dashed}
+.vtxt .vmemo:first-child{margin-top:0}
+details.rawtxt{margin-top:16px;font-size:13.5px;color:#5c504a}
+details.rawtxt summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:13px}
+details.rawtxt>div{margin-top:6px;background:#fff;border:1.5px solid #ddd;border-radius:12px;padding:10px 12px;max-height:320px;overflow:auto}
 .vtxt h4{font-family:'Jua';font-weight:400;font-size:18px;margin:0 0 6px;color:var(--coral)}
 .vtxt .box{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px}
 .vnav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:var(--line);background:#fff}
@@ -180,6 +206,14 @@ table.ut{width:100%;border-collapse:collapse;font-size:13.5px}
 .admTop{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .admTop input{flex:1;border:2px solid var(--ink);border-radius:999px;padding:7px 14px;font-size:14px}
 .preview{font-size:13px;margin-top:6px;color:#2b8a3e;font-weight:700}
+.atabs{display:flex;gap:8px;justify-content:center;margin:8px 0 4px;flex-wrap:wrap}
+.atab{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 16px;font-family:'Jua';font-size:17px;color:var(--ink)}
+.atab b{font-family:Pretendard;font-size:13px;color:var(--muted);font-weight:800}
+.atab.on{background:var(--orange);color:#fff;box-shadow:0 3px 0 var(--ink)}
+.atab.on b{color:#fff}
+.one{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.one input{border:2px solid var(--ink);border-radius:10px;padding:7px 10px;font-size:14px;min-width:0}
+.one input:first-child{grid-column:1/3}
 
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--ink);color:#fff;
   padding:10px 18px;border-radius:999px;font-weight:700;z-index:90;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
@@ -236,7 +270,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
   </div>
   <form class="loginbox" id="loginForm" autocomplete="on">
     <h2>🔑 지점장님 로그인</h2>
-    <div class="field"><label for="lid">사번</label><input id="lid" inputmode="numeric" autocomplete="username" placeholder="사번 입력"></div>
+    <div class="field"><label for="lid">사번</label><input id="lid" inputmode="numeric" autocomplete="username" placeholder="사번(코드) 입력"></div>
     <div class="field"><label for="lpw">비밀번호</label><input id="lpw" type="password" autocomplete="current-password" placeholder="비밀번호"></div>
     <button class="go" type="submit" id="lbtn">로그인 ▶</button>
     <div class="err" id="lerr"></div>
@@ -312,22 +346,40 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
   <div class="mbox">
     <button class="x" onclick="closeAdmin()">✕</button>
     <h3>👑 접근 권한 관리</h3>
+    <div class="atabs">
+      <button class="atab on" data-role="지점장" onclick="setRole('지점장')">🙋 지점장 명단 <b id="cnt지점장"></b></button>
+      <button class="atab" data-role="관리자" id="atabAdmin" onclick="setRole('관리자')">👑 관리자 명단 <b id="cnt관리자"></b></button>
+    </div>
     <div class="adm-grid">
-      <div class="panel">
-        <h4>📋 명단 올리기</h4>
-        <small>엑셀 파일을 올리거나, 엑셀에서 <b>사번 · 이름 · 센터</b> 열을 복사해 붙여넣으세요. 새로 등록되는 분은 초기 비밀번호 <b>1234</b>.</small>
-        <label class="drop">📂 엑셀 파일 선택 (.xlsx / .csv)<input type="file" id="xfile" accept=".xlsx,.xls,.csv" hidden></label>
-        <textarea id="paste" placeholder="123456789	홍길동	강남센터&#10;987654321	김메리	서울센터"></textarea>
-        <div class="preview" id="pvw"></div>
-        <div class="mrow">
-          <button class="go" style="font-size:16px;padding:8px 10px" onclick="upload(false)">추가/수정</button>
+      <div>
+        <div class="panel">
+          <h4>➕ 한 명씩 추가</h4>
+          <div class="one">
+            <input id="oneId" placeholder="사번(코드)" inputmode="numeric">
+            <input id="oneName" placeholder="이름">
+            <input id="oneCen" placeholder="센터">
+          </div>
+          <button class="go" style="font-size:16px;padding:7px 10px;width:100%;margin-top:8px" onclick="addOne()">추가하기</button>
+          <small style="margin-top:6px">초기 비밀번호는 <b>1234</b> 예요.</small>
         </div>
-        <div class="mrow"><button class="ghost" onclick="upload(true)" title="명단에 없는 지점장은 삭제됩니다">명단으로 전체 교체</button></div>
-        <small style="margin-top:8px">· <b>추가/수정</b>: 기존 인원 유지 + 새 인원 추가<br>· <b>전체 교체</b>: 이번 명단에 없는 지점장은 접근 삭제 (관리자 제외)</small>
+        <div class="panel" style="margin-top:12px">
+          <h4>📋 명단 한꺼번에 올리기</h4>
+          <small>엑셀 파일을 올리거나 붙여넣으세요. <b>사번 · 코드 · 위촉코드</b> 중 하나, <b>이름</b>, <b>센터</b> 열만 골라 쓰고 나머지 열은 무시해요.</small>
+          <label class="drop">📂 엑셀 파일 선택 (.xlsx / .csv)<input type="file" id="xfile" accept=".xlsx,.xls,.csv" hidden></label>
+          <textarea id="paste" placeholder="사번	이름	센터&#10;123456789	홍길동	강남센터&#10;987654321	김메리	서울센터"></textarea>
+          <div class="preview" id="pvw"></div>
+          <div class="mrow"><button class="go" style="font-size:16px;padding:8px 10px" onclick="upload(false)">추가/수정</button></div>
+          <div class="mrow"><button class="ghost" onclick="upload(true)">명단으로 전체 교체</button></div>
+          <small style="margin-top:8px">· <b>추가/수정</b>: 기존 인원 유지 + 새 인원 추가<br>· <b>전체 교체</b>: 이번 명단에 없는 <span class="roleTxt">지점장</span>은 접근 삭제</small>
+        </div>
       </div>
       <div>
-        <div class="admTop"><input id="uf" placeholder="사번·이름·센터 검색" oninput="drawUsers()"><span id="ucount" style="font-weight:800;font-size:14px"></span></div>
-        <div class="utable-wrap"><table class="ut"><thead><tr><th>사번</th><th>이름</th><th>센터</th><th>비번</th><th>최근접속</th><th></th></tr></thead><tbody id="ubody"></tbody></table></div>
+        <div class="admTop">
+          <input id="uf" placeholder="사번·이름·센터 검색" oninput="drawUsers()">
+          <span id="ucount" style="font-weight:800;font-size:14px;white-space:nowrap"></span>
+          <button class="ghost" onclick="downloadList()" style="white-space:nowrap">⬇ 엑셀 다운로드</button>
+        </div>
+        <div class="utable-wrap"><table class="ut"><thead><tr><th>사번(코드)</th><th>이름</th><th>센터</th><th>비번</th><th>최근접속</th><th></th></tr></thead><tbody id="ubody"></tbody></table></div>
       </div>
     </div>
   </div>
@@ -353,7 +405,7 @@ const QUICK = ['모바일동의','고객등록','외국인','직업','가계약�
 
 /* ════════ 상태 ════════ */
 let DATA=null, ME=null, TOKEN=localStorage.getItem('pm_token')||'';
-let ORDER=[], CUR=null, CTX=[];   // 뷰어: 현재 슬라이드, 이전/다음 범위
+let ORDER=[], CUR=null, CTX=[], MEMOS={}, MEMO_EDIT=false;   // 뷰어: 현재 슬라이드, 이전/다음 범위
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().replace(/[\s\[\]\(\)·&_\-\/.,:!?※★▶●■ⓐⓑⓒⓓⓔ①②③④⑤]/g,'');
@@ -373,13 +425,15 @@ async function api(action,payload={}){
 
 /* 데모용 (API_URL 비었을 때만) */
 function mock(b){
-  const K='pm_demo_users';
+  const K='pm_demo_users2';
   let U=JSON.parse(localStorage.getItem(K)||'null')||[{id:'admin',name:'김세인',center:'관리자',role:'관리자',pw:'aa1234',status:'사용',changed:true,last:''}];
   const save=()=>localStorage.setItem(K,JSON.stringify(U));
-  const pub=u=>({id:u.id,name:u.name,center:u.center,role:u.role,mustChange:!u.changed});
+  const sup=u=>u.id==='admin';
+  const pub=u=>({id:u.id,name:u.name,center:u.center,role:u.role,isSuper:sup(u),mustChange:!u.changed});
   const me=U.find(u=>'demo-'+u.id===b.token&&u.status!=='중지');
   const isAdm=me&&me.role==='관리자';
   const deny={ok:false,msg:'관리자만 사용할 수 있습니다.'};
+  const guard=t=>sup(t)?'최고관리자 계정은 변경할 수 없어요.':(t.role==='관리자'&&!sup(me))?'관리자 계정은 최고관리자만 관리할 수 있어요.':t.id===me.id?'본인 계정은 여기서 변경할 수 없어요.':'';
   const id=String(b.id||'').replace(/\s/g,'');
   switch(b.action){
     case 'login':{const u=U.find(x=>x.id===id); if(!u)return{ok:false,msg:'접근 권한이 없는 사번입니다. 관리자에게 문의해주세요.'};
@@ -387,17 +441,26 @@ function mock(b){
       u.last=new Date().toLocaleString('ko-KR');save();return{ok:true,token:'demo-'+u.id,user:pub(u)}}
     case 'me': return me?{ok:true,user:pub(me)}:{ok:false,expired:true};
     case 'logout': return {ok:true};
+    case 'memoList':{ if(!me)return{ok:false,expired:true}; const M=JSON.parse(localStorage.getItem('pm_demo_memo_'+me.id)||'{}'); return{ok:true,memos:M} }
+    case 'memoSave':{ if(!me)return{ok:false,expired:true}; const k='pm_demo_memo_'+me.id; const M=JSON.parse(localStorage.getItem(k)||'{}');
+      const t=String(b.text||'').trim(); const now=new Date().toLocaleString('ko-KR'); const o=M[b.n];
+      if(!t) delete M[b.n]; else if(!o) M[b.n]={text:t,created:now,updated:now}; else if(o.text!==t){o.text=t;o.updated=now}
+      localStorage.setItem(k,JSON.stringify(M)); const r=M[b.n]||{}; return{ok:true,created:r.created,updated:r.updated,deleted:!t} }
     case 'changePw': if(!me)return{ok:false}; if(me.pw!==b.oldPw)return{ok:false,msg:'현재 비밀번호가 맞지 않습니다.'};
       if((b.newPw||'').length<4)return{ok:false,msg:'새 비밀번호는 4자 이상으로 해주세요.'}; if(b.newPw==='1234')return{ok:false,msg:'초기 비밀번호(1234)와 다른 비밀번호로 해주세요.'};
       me.pw=b.newPw;me.changed=true;save();return{ok:true};
-    case 'adminList': if(!isAdm)return deny; return{ok:true,users:U.map(u=>({...pub(u),status:u.status,changed:u.changed,last:u.last}))};
-    case 'adminUpload':{ if(!isAdm)return deny; let a=0,up=0,rm=0; const keep={};
+    case 'adminList': if(!isAdm)return deny; return{ok:true,isSuper:sup(me),users:U.map(u=>({...pub(u),status:u.status,changed:u.changed,last:u.last}))};
+    case 'adminUpload':{ if(!isAdm)return deny; const role=b.role==='관리자'?'관리자':'지점장';
+      if(role==='관리자'&&!sup(me))return{ok:false,msg:'관리자 명단은 최고관리자만 관리할 수 있어요.'};
+      let a=0,up=0,rm=0,sk=0; const keep={};
       (b.users||[]).forEach(n=>{n.id=String(n.id).replace(/\s/g,''); if(!n.id)return; keep[n.id]=1; const u=U.find(x=>x.id===n.id);
-        if(u){if(n.name)u.name=n.name;if(n.center)u.center=n.center;up++} else {U.push({id:n.id,name:n.name,center:n.center,role:'지점장',pw:'1234',status:'사용',changed:false,last:''});a++}});
-      if(b.replace){const L=U.length;U=U.filter(u=>u.role==='관리자'||keep[u.id]);rm=L-U.length} save(); return{ok:true,added:a,updated:up,removed:rm}}
-    case 'adminReset':{ if(!isAdm)return deny; const u=U.find(x=>x.id===b.id); u.pw='1234';u.changed=false;save();return{ok:true}}
-    case 'adminToggle':{ if(!isAdm)return deny; const u=U.find(x=>x.id===b.id); if(u.role==='관리자')return{ok:false,msg:'관리자 계정은 중지할 수 없습니다.'}; u.status=u.status==='중지'?'사용':'중지';save();return{ok:true}}
-    case 'adminDelete':{ if(!isAdm)return deny; if(b.id===me.id)return{ok:false,msg:'본인 계정은 삭제할 수 없습니다.'}; U=U.filter(x=>x.id!==b.id);save();return{ok:true}}
+        if(u){ if(sup(u)||(u.role==='관리자'&&role!=='관리자')){sk++;return} if(n.name)u.name=n.name;if(n.center)u.center=n.center;u.role=role;up++}
+        else {U.push({id:n.id,name:n.name,center:n.center,role,pw:'1234',status:'사용',changed:false,last:''});a++}});
+      if(b.replace){const L=U.length;U=U.filter(u=>sup(u)||u.role!==role||keep[u.id]);rm=L-U.length} save(); return{ok:true,added:a,updated:up,removed:rm,skipped:sk}}
+    case 'adminReset': case 'adminToggle': case 'adminDelete':{ if(!isAdm)return deny; const t=U.find(x=>x.id===b.id); if(!t)return{ok:false,msg:'해당 사번이 없습니다.'};
+      const e=guard(t); if(e)return{ok:false,msg:e};
+      if(b.action==='adminReset'){t.pw='1234';t.changed=false} else if(b.action==='adminToggle'){t.status=t.status==='중지'?'사용':'중지'} else U=U.filter(x=>x!==t);
+      save();return{ok:true}}
   }
   return {ok:false,msg:'?'};
 }
@@ -421,7 +484,7 @@ function enter(u){
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#who').textContent=`${u.center?u.center+' · ':''}${u.name} 님`;
   $('#admBtn').classList.toggle('hidden',u.role!=='관리자');
-  route();
+  MEMOS={}; route(); loadMemos();
 }
 function showLogin(){
   $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
@@ -451,8 +514,8 @@ $('#pwForm').onsubmit=async e=>{
 
 /* ════════ 데이터 ════════ */
 async function loadData(){
-  const r=await fetch('data.json?v=261119'); DATA=await r.json();
-  DATA.byN={}; DATA.slides.forEach(s=>{DATA.byN[s.n]=s; s._t=norm(s.title); s._x=norm(s.text); s._k=norm(s.kw)});
+  const r=await fetch('data.json?v=261130'); DATA=await r.json();
+  DATA.byN={}; DATA.slides.forEach(s=>{DATA.byN[s.n]=s; s._t=norm(s.title); s._x=norm(s.text+' '+(s.notes||'')); s._k=norm(s.kw)});
   DATA.byCh={}; DATA.chapters.forEach((c,i)=>{c.idx=i+1; DATA.byCh[c.id]=c; c.list=c.slides.map(n=>DATA.byN[n]).filter(Boolean)});
   ORDER=DATA.chapters.flatMap(c=>c.slides);
   $('#chips').innerHTML=QUICK.map(k=>`<button class="chip" onclick="go('q/'+encodeURIComponent('${k}'))">#${k}</button>`).join('');
@@ -460,6 +523,69 @@ async function loadData(){
 const thumb=n=>`thumbs/${String(n).padStart(2,'0')}.jpg`;
 const full=n=>`slides/${String(n).padStart(2,'0')}.jpg`;
 const chImg=id=>`img/${CH_STYLE[id].img}.png`;
+
+/* ════════ 개인 메모 ════════ */
+async function loadMemos(){
+  const r=await api('memoList'); if(!r.ok) return;
+  MEMOS=r.memos||{};
+  if($('#viewer').classList.contains('hidden')) route(); else { drawMemo(CUR); refreshSideCount() }
+}
+function refreshSideCount(){ const e=$('#sideMemoCnt'); if(e) e.textContent=Object.keys(MEMOS).length }
+function memoDates(m){
+  if(!m) return '';
+  const c=m.created||m.updated||'', u=m.updated||'';
+  return `✍️ 작성 ${esc(c)}`+(u&&u!==c?` · ✏️ 수정 ${esc(u)}`:'');
+}
+function memoBadge(n){ return MEMOS[n]?'<span class="mbadge">📝 개인메모</span>':'' }
+function memoFold(n){
+  const m=MEMOS[n]; if(!m) return '';
+  return `<details class="mm" onclick="event.stopPropagation()"><summary>📝 내 메모</summary><div class="mmtxt">${esc(m.text)}</div><div class="mmdate">${memoDates(m)}</div></details>`;
+}
+function memoOpenPref(){ try{ return localStorage.getItem('pm_memo_open')!=='0' }catch(e){ return true } }
+function drawMemo(n){
+  const box=$('#vmemo'); if(!box||n==null) return;
+  const m=MEMOS[n];
+  if(MEMO_EDIT){
+    box.innerHTML=`<h4>✏️ 내 메모 ${m?'수정':'쓰기'}</h4>
+      <textarea id="mmInput" maxlength="3000" placeholder="이 화면에 대해 나만 볼 메모를 적어두세요.&#10;예) 우리 센터는 ○○부터 먼저 확인!">${esc(m?m.text:'')}</textarea>
+      <div class="mmbtns"><button onclick="MEMO_EDIT=false;drawMemo(CUR)">취소</button><button class="save" onclick="saveMemo()">💾 저장</button></div>`;
+    setTimeout(()=>{const t=$('#mmInput'); t&&t.focus()},30); return;
+  }
+  if(!m){ box.innerHTML=`<button class="mmadd" onclick="MEMO_EDIT=true;drawMemo(CUR)">➕ 이 화면에 내 메모 쓰기</button>`; return }
+  box.innerHTML=`<details class="mm" ${memoOpenPref()?'open':''} ontoggle="try{localStorage.setItem('pm_memo_open',this.open?'1':'0')}catch(e){}">
+      <summary>📝 내 메모</summary><div class="mmtxt">${esc(m.text)}</div>
+      <div class="mmbtns"><span class="mmdate" style="margin-right:auto;align-self:center">${memoDates(m)}</span>
+        <button onclick="MEMO_EDIT=true;drawMemo(CUR)">✏️ 수정</button><button class="del" onclick="delMemo()">🗑 삭제</button></div></details>`;
+}
+async function saveMemo(){
+  const n=CUR, text=($('#mmInput').value||'').trim();
+  if(!text){ return delMemo(true) }
+  const b=document.querySelector('.mmbtns .save'); if(b){b.disabled=true;b.textContent='저장 중…'}
+  const r=await api('memoSave',{n,text});
+  if(!r.ok){ toast(r.msg||'저장하지 못했어요'); if(b){b.disabled=false;b.textContent='💾 저장'} return }
+  const was=MEMOS[n]; MEMOS[n]={text,created:r.created||(was&&was.created)||r.updated||'',updated:r.updated||''};
+  MEMO_EDIT=false; drawMemo(n); refreshSideCount(); toast(was?(was.text===text?'바뀐 내용이 없어요':'✏️ 메모를 수정했어요'):'📝 메모를 저장했어요');
+}
+async function delMemo(fromEmpty){
+  const n=CUR; if(!MEMOS[n]){ MEMO_EDIT=false; drawMemo(n); return }
+  if(!confirm('이 화면의 내 메모를 삭제할까요?')) return;
+  const r=await api('memoSave',{n,text:''});
+  if(!r.ok){ toast(r.msg||'삭제하지 못했어요'); return }
+  delete MEMOS[n]; MEMO_EDIT=false; drawMemo(n); refreshSideCount(); toast('메모를 삭제했어요');
+}
+function showMemos(){
+  closeViewer(true); $('#q').value=''; $('#view').dataset.ch='';
+  const L=Object.keys(MEMOS).map(Number).filter(n=>DATA.byN[n]).sort((a,b)=>(MEMOS[b].updated||'').localeCompare(MEMOS[a].updated||'')||a-b);
+  CTX=L;
+  let html=`<div class="sec" style="margin-top:4px">📝 내 메모 모아보기 <span style="color:var(--coral)">${L.length}건</span></div>`;
+  html+=L.length?`<div class="results">`+L.map(n=>{const s=DATA.byN[n],c=DATA.byCh[s.ch],st=CH_STYLE[s.ch];
+    return `<div class="res" onclick="go('s/${n}')"><div class="th" style="background-image:url(${thumb(n)})"></div><div class="info">
+      <span class="pill" style="background:${st.color};font-size:13px">${c.idx}. ${esc(c.name)}</span>${memoBadge(n)}
+      <div class="tt">${esc(s.title)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${n}</small></div>
+      <details class="mm" open onclick="event.stopPropagation()"><summary>📝 내 메모</summary><div class="mmtxt">${esc(MEMOS[n].text)}</div><div class="mmdate">${memoDates(MEMOS[n])}</div></details></div></div>`}).join('')+`</div>`
+    :`<div class="empty"><img src="img/dino_check.png" alt=""><p>아직 쓴 메모가 없어요</p><small>화면을 열고 오른쪽 아래 “➕ 내 메모 쓰기”를 눌러보세요</small></div>`;
+  $('#view').innerHTML=withSide('memo',html); window.scrollTo({top:0});
+}
 
 /* ════════ 라우팅 ════════ */
 function go(h){ location.hash=h?'#/'+h:'#/' }
@@ -470,6 +596,7 @@ function route(){
   const [kind,...rest]=h.split('/'); const arg=rest.join('/');
   if(kind==='ch'&&DATA.byCh[arg]) return showChapter(arg);
   if(kind==='q') return showSearch(arg);
+  if(kind==='memo') return showMemos();
   if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()) showChapter(s.ch,true); return openViewer(+arg) }
   showHome();
 }
@@ -490,7 +617,7 @@ function showHome(){
   window.scrollTo({top:0});
 }
 function tabsHtml(active){
-  return `<nav class="tabs"><div class="ttl">📚 전산 챕터</div><button class="tab" onclick="go('')"><img src="img/lion_hello.png" alt="">홈</button>`+
+  return `<nav class="tabs"><div class="ttl">📚 전산 챕터</div><button class="tab" onclick="go('')"><img src="img/lion_hello.png" alt="">홈</button><button class="tab ${active==='memo'?'on':''}" style="${active==='memo'?'background:#e0a800':''}" onclick="go('memo')"><img src="img/dino_check.png" alt="">📝 내 메모 (<span id="sideMemoCnt">${Object.keys(MEMOS).length}</span>)</button>`+
     DATA.chapters.map(c=>{const st=CH_STYLE[c.id];return `<button class="tab ${c.id===active?'on':''}" style="${c.id===active?'background:'+st.color:''}" onclick="go('ch/${c.id}')"><img src="${chImg(c.id)}" alt="">${c.idx}. ${esc(c.name)}</button>`}).join('')+`</nav>`;
 }
 const withSide=(active,inner)=>`<div class="layout">${tabsHtml(active)}<div class="main">${inner}</div></div>`;
@@ -503,7 +630,7 @@ function showChapter(id,keepViewer){
   $('#view').innerHTML=withSide(id,`
     <div class="chHead"><img src="${chImg(id)}" alt=""><div><h2><span style="color:${st.color}">${c.idx}.</span> ${esc(c.name)}</h2><p>화면 ${c.list.length}장 · 카드를 누르면 크게 볼 수 있어요</p></div></div>
     <div class="list">`+c.list.map(s=>`
-      <div class="item" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"><span class="no">p.${s.n}</span></div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`);
+      <div class="item" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"><span class="no">p.${s.n}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`);
   CTX=c.slides;
   if(!keepViewer){ window.scrollTo({top:0}); const t=$('.tabs .on'); if(t&&innerWidth<=900) t.parentNode.scrollLeft=t.offsetLeft-40 }
 }
@@ -518,7 +645,8 @@ function search(q){
     if(s.n===1) continue;
     let score=0, ok=true;
     for(const t of terms){
-      const sc=(s._t.includes(t)?10:0)+(s._x.includes(t)?4:0)+(s._k.includes(t)?1:0);
+      const mm=MEMOS[s.n]?norm(MEMOS[s.n].text):'';
+      const sc=(s._t.includes(t)?10:0)+(s._x.includes(t)?4:0)+(mm.includes(t)?3:0)+(s._k.includes(t)?1:0);
       if(!sc){ok=false;break} score+=sc;
     }
     if(!ok && terms.length>1 && whole){ // "소득 조회" → "소득조회" 처럼 붙여서도 시도
@@ -528,13 +656,14 @@ function search(q){
   }
   return out.sort((a,b)=>b.score-a.score||a.s.n-b.s.n).map(x=>x.s);
 }
+function inMemo(n,q){ return !!MEMOS[n]&&norm(MEMOS[n].text).includes(norm(q.split(/\s+/)[0])) }
 function hl(text,q){
   let h=esc(text); const terms=q.split(/\s+/).filter(Boolean).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   terms.forEach(t=>{ const re=new RegExp('('+t.split('').join('\\s*')+')','gi'); h=h.replace(re,'<mark>$1</mark>') });
   return h;
 }
 function snippet(s,q){
-  const txt=s.text||''; if(!txt) return '';
+  const txt=[s.text,s.notes].filter(Boolean).join('\n'); if(!txt) return '';
   const t=q.split(/\s+/)[0]; const i=txt.replace(/\s/g,'').toLowerCase().indexOf(norm(t));
   if(i<0) return txt.slice(0,140);
   // 공백 제거 인덱스를 원문 인덱스로 근사 변환
@@ -549,11 +678,11 @@ function showSearch(q){
     html+=`<div class="empty"><img src="img/cat_sad.png" alt=""><p>앗, 찾는 내용이 없어요</p><small>띄어쓰기 없이 짧은 단어로 다시 검색해보세요 (예: 전자서명, 고지)</small></div>`;
   } else {
     html+=`<div class="results">`+res.map(s=>{const c=DATA.byCh[s.ch],st=CH_STYLE[s.ch];const sn=snippet(s,q);
-      const fromKw=!norm(s.title+s.text).includes(norm(q.split(/\s+/)[0]));
+      const fromKw=!norm(s.title+s.text+(s.notes||'')).includes(norm(q.split(/\s+/)[0]));
       return `<div class="res" onclick="go('s/${s.n}')"><div class="th" style="background-image:url(${thumb(s.n)})"></div><div class="info">
-        <span class="pill" style="background:${st.color};font-size:13px">${c.idx}. ${esc(c.name)}</span>
+        <span class="pill" style="background:${st.color};font-size:13px">${c.idx}. ${esc(c.name)}</span>${memoBadge(s.n)}
         <div class="tt">${hl(s.title,q)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${s.n}</small></div>
-        <div class="sn">${hl(sn,q)}</div>${fromKw?'<div class="from">🖼️ 화면 캡처 속 글자에서 찾았어요</div>':''}</div></div>`}).join('')+`</div>`;
+        <div class="sn">${hl(sn,q)}</div>${fromKw?(inMemo(s.n,q)?'<div class="from">📝 내 메모에서 찾았어요</div>':'<div class="from">🖼️ 화면 캡처 속 글자에서 찾았어요</div>'):''}${memoFold(s.n)}</div></div>`}).join('')+`</div>`;
   }
   $('#view').innerHTML=withSide('',html); window.scrollTo({top:0});
 }
@@ -567,81 +696,127 @@ function openViewer(n){
   const i=CTX.indexOf(n); $('#vcnt').textContent=`${i+1} / ${CTX.length}`;
   $('#vpill').textContent=`${c.idx}. ${c.name}`; $('#vpill').style.background=st.color;
   $('#vprev').disabled=i<=0; $('#vnext').disabled=i>=CTX.length-1;
-  $('#vtxt').innerHTML=s.text?`<h4>📌 화면 설명</h4><div class="box">${q?hl(s.text,q):esc(s.text)}</div>`:`<h4>📌 화면 설명</h4><div class="box" style="color:var(--muted)">이미지를 눌러 크게 확대해 보세요.</div>`;
+  const H=t=>q?hl(t,q):esc(t);
+  const qHit=!!q&&norm(s.text).includes(norm(q.split(/\s+/)[0]));
+  $('#vtxt').innerHTML=(s.notes?`<h4>💡 참고 설명</h4><div class="box memo">${H(s.notes)}</div>`:'')
+    +`<div class="vmemo" id="vmemo"></div>`
+    +(s.text?`<details class="rawtxt" ${qHit?'open':''}><summary>🔤 화면 속 글자를 텍스트로 보기${qHit?' (검색어 있음)':''}</summary><div>${H(s.text)}</div></details>`:'');
+  MEMO_EDIT=false; drawMemo(n);
   $('#viewer').classList.remove('hidden'); document.body.style.overflow='hidden';
   [CTX[i-1],CTX[i+1]].forEach(m=>{if(m){const im=new Image();im.src=full(m)}});
 }
 function step(d){ const i=CTX.indexOf(CUR)+d; if(CTX[i]!=null) history.replaceState(null,'','#/s/'+CTX[i]), openViewer(CTX[i]) }
 function closeViewer(silent){
   if($('#viewer').classList.contains('hidden')) return;
-  $('#viewer').classList.add('hidden'); document.body.style.overflow=''; CUR=null;
+  $('#viewer').classList.add('hidden'); document.body.style.overflow=''; CUR=null; MEMO_EDIT=false;
   if(silent!==true){ const ch=$('#view').dataset.ch; const q=$('#q').value.trim();
-    history.replaceState(null,'',ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); }
+    const memoView=!!document.querySelector('.tabs .on')&&document.querySelector('.tabs .on').textContent.includes('내 메모');
+    history.replaceState(null,'',memoView?'#/memo':ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); const y=scrollY; route(); window.scrollTo({top:y}); }
 }
 function openZoom(){ $('#zimg').src=$('#vimg').src; $('#zoom').classList.remove('hidden') }
 function closeZoom(){ $('#zoom').classList.add('hidden') }
 document.addEventListener('keydown',e=>{
   if(!$('#zoom').classList.contains('hidden')){ if(e.key==='Escape') closeZoom(); return }
   if($('#viewer').classList.contains('hidden')) return;
+  if(/TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
   if(e.key==='ArrowLeft') step(-1); else if(e.key==='ArrowRight') step(1); else if(e.key==='Escape') closeViewer();
 });
 (()=>{ let x0=null; const v=$('#viewer');
-  v.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  v.addEventListener('touchstart',e=>{x0=e.target.closest('.vmemo')?null:e.touches[0].clientX},{passive:true});
   v.addEventListener('touchend',e=>{ if(x0==null)return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>60) step(dx<0?1:-1); x0=null });
 })();
 
 /* ════════ 관리자 ════════ */
-let USERS=[], PENDING=[];
-async function openAdmin(){ $('#admin').classList.remove('hidden'); await refreshUsers() }
+let USERS=[], PENDING=[], ROLE='지점장', SUPER=false;
+async function openAdmin(){ $('#admin').classList.remove('hidden'); setRole('지점장'); await refreshUsers() }
 function closeAdmin(){ $('#admin').classList.add('hidden') }
+function setRole(r){
+  ROLE=r; document.querySelectorAll('.atab').forEach(b=>b.classList.toggle('on',b.dataset.role===r));
+  document.querySelectorAll('.roleTxt').forEach(e=>e.textContent=r);
+  PENDING=[]; $('#paste').value=''; preview(); $('#uf').value=''; drawUsers();
+}
 async function refreshUsers(){
   $('#ubody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px">불러오는 중…</td></tr>';
   const r=await api('adminList'); if(!r.ok){toast(r.msg);return}
-  USERS=r.users; drawUsers();
+  USERS=r.users; SUPER=!!r.isSuper;
+  $('#atabAdmin').classList.toggle('hidden',!SUPER);
+  if(!SUPER&&ROLE==='관리자') ROLE='지점장';
+  drawUsers();
 }
 function drawUsers(){
+  ['지점장','관리자'].forEach(r=>{const e=document.getElementById('cnt'+r); if(e) e.textContent=USERS.filter(u=>u.role===r).length+'명'});
   const f=norm($('#uf').value);
-  const L=USERS.filter(u=>!f||norm(u.id+u.name+u.center).includes(f));
-  $('#ucount').textContent=`${L.length} / ${USERS.length}명`;
+  const all=USERS.filter(u=>u.role===ROLE);
+  const L=all.filter(u=>!f||norm(u.id+u.name+u.center).includes(f));
+  $('#ucount').textContent=`${L.length} / ${all.length}명`;
+  const can=u=>!u.isSuper && !(u.role==='관리자'&&!SUPER) && u.id!==ME.id;
   $('#ubody').innerHTML=L.map(u=>`<tr class="${u.status==='중지'?'off':''}">
-    <td>${esc(u.id)}</td><td>${esc(u.name)}${u.role==='관리자'?' 👑':''}</td><td>${esc(u.center)}</td>
-    <td><span class="tag ${u.changed?'y':'n'}">${u.changed?'변경완료':'초기비번'}</span></td><td>${esc(u.last||'-')}</td>
-    <td>${u.role==='관리자'?'':`<button onclick="adm('adminReset','${esc(u.id)}','${esc(u.name)}님 비밀번호를 1234로 초기화할까요?')">비번초기화</button>
+    <td>${esc(u.id)}</td><td>${esc(u.name)}${u.isSuper?' 👑':''}</td><td>${esc(u.center)}</td>
+    <td><span class="tag ${u.changed?'y':'n'}">${u.changed?'변경완료':'초기비번'}</span>${u.status==='중지'?' <span class="tag n">중지</span>':''}</td><td>${esc(u.last||'-')}</td>
+    <td>${!can(u)?(u.isSuper?'<small style="color:var(--muted)">최고관리자</small>':''):`<button onclick="adm('adminReset','${esc(u.id)}','${esc(u.name)}님 비밀번호를 1234로 초기화할까요?')">비번초기화</button>
       <button onclick="adm('adminToggle','${esc(u.id)}')">${u.status==='중지'?'사용재개':'사용중지'}</button>
-      <button class="del" onclick="adm('adminDelete','${esc(u.id)}','${esc(u.name)}님의 접근 권한을 삭제할까요?')">삭제</button>`}</td></tr>`).join('')
-    ||'<tr><td colspan="6" style="text-align:center;padding:20px">등록된 인원이 없어요</td></tr>';
+      <button class="del" onclick="adm('adminDelete','${esc(u.id)}','${esc(u.name)}님(${esc(u.id)})의 접근 권한을 삭제할까요?')">삭제</button>`}</td></tr>`).join('')
+    ||`<tr><td colspan="6" style="text-align:center;padding:20px">등록된 ${ROLE}이 없어요</td></tr>`;
 }
 async function adm(action,id,ask){ if(ask&&!confirm(ask))return; const r=await api(action,{id}); if(!r.ok){toast(r.msg);return} toast('처리되었어요'); refreshUsers() }
 
+async function addOne(){
+  const u={id:$('#oneId').value.replace(/\s/g,''),name:$('#oneName').value.trim(),center:$('#oneCen').value.trim()};
+  if(!/^[0-9A-Za-z]{4,}$/.test(u.id)){toast('사번(코드)을 확인해주세요');$('#oneId').focus();return}
+  if(!u.name){toast('이름을 입력해주세요');$('#oneName').focus();return}
+  if(USERS.some(x=>x.id===u.id)&&!confirm(`${u.id}는 이미 등록되어 있어요. 이름/센터를 수정할까요?`))return;
+  const r=await api('adminUpload',{users:[u],role:ROLE,replace:false});
+  if(!r.ok){toast(r.msg);return}
+  toast(r.skipped?'최고관리자/관리자 계정은 여기서 바꿀 수 없어요':(r.added?`${u.name}님 추가 완료 (초기 비번 1234)`:`${u.name}님 정보 수정 완료`));
+  ['#oneId','#oneName','#oneCen'].forEach(x=>$(x).value=''); refreshUsers();
+}
+
 function parseRows(rows){
-  // 헤더가 있으면 '사번','이름','센터' 열을 찾아서 사용, 없으면 1~3열
+  // 표 위쪽 10줄 안에서 머리글 줄을 찾고, 필요한 열(사번/코드/위촉코드 · 이름 · 센터)만 골라 씀. 나머지 열은 무시.
   if(!rows.length) return [];
+  const pick=(h,keys)=>{ for(const k of keys){ const i=h.findIndex(c=>c===k); if(i>=0) return i }
+                         for(const k of keys){ const i=h.findIndex(c=>c.includes(k)); if(i>=0) return i } return -1 };
+  const ID_KEYS=['사번','코드','위촉코드','사번코드','사원번호','개인코드','본인코드','파트너스코드','설계사코드','id'];
   let iId=0,iName=1,iCen=2,start=0;
-  const h=rows[0].map(x=>norm(x));
-  const fi=(...ks)=>h.findIndex(c=>ks.some(k=>c.includes(k)));
-  if(fi('사번','코드','id')>=0||fi('이름','성명')>=0){
-    iId=fi('사번','코드','id'); iName=fi('이름','성명'); iCen=fi('센터','소속','지점'); start=1;
-    if(iId<0) iId=0;
+  for(let r=0;r<Math.min(10,rows.length);r++){
+    const h=(rows[r]||[]).map(x=>norm(x));
+    let id=-1; for(const k of ID_KEYS){ id=h.findIndex(c=>c===k); if(id>=0) break }
+    if(id<0) id=h.findIndex(c=>(c.includes('사번')||c.includes('위촉코드'))&&!c.includes('지점'));
+    if(id<0) id=h.findIndex(c=>c.endsWith('코드')&&!/지점|센터|상품|직업|부서|모집/.test(c));
+    if(id>=0){ iId=id; iName=pick(h,['이름','성명','성함','지점장명','관리자명','지점장']); iCen=pick(h,['센터','센터명','소속센터','소속']); start=r+1; break }
   }
   return rows.slice(start).map(r=>({id:String(r[iId]??'').replace(/\s/g,'').replace(/\.0$/,''),name:String(iName>=0?r[iName]??'':'').trim(),center:String(iCen>=0?r[iCen]??'':'').trim()}))
-    .filter(u=>/^[0-9A-Za-z]+$/.test(u.id));
+    .filter(u=>/^[0-9A-Za-z]{4,}$/.test(u.id));
 }
 $('#paste').oninput=()=>{ PENDING=parseRows($('#paste').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/\t|,/))); preview() };
-function preview(){ $('#pvw').textContent=PENDING.length?`✅ ${PENDING.length}명 인식됨 (예: ${PENDING.slice(0,2).map(u=>u.name||u.id).join(', ')}…)`:'' }
+function preview(){ $('#pvw').textContent=PENDING.length?`✅ ${PENDING.length}명 인식됨 (예: ${PENDING.slice(0,2).map(u=>u.name||u.id).join(', ')}…) → ${ROLE} 명단에 올라가요`:'' }
+async function loadXLSX(){ if(!window.XLSX){ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}) } }
 $('#xfile').onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
-  if(!window.XLSX){ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}) }
+  await loadXLSX();
   const wb=XLSX.read(await f.arrayBuffer());
   const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
   PENDING=parseRows(rows); $('#paste').value=PENDING.map(u=>[u.id,u.name,u.center].join('\t')).join('\n'); preview(); e.target.value='';
+  if(!PENDING.length) toast('명단을 못 찾았어요. 머리글에 사번/코드/위촉코드가 있는지 확인해주세요');
 };
 async function upload(replace){
   if(!PENDING.length){toast('먼저 명단을 붙여넣거나 엑셀을 올려주세요');return}
-  if(replace&&!confirm(`명단 ${PENDING.length}명으로 전체 교체할까요?\n이번 명단에 없는 지점장은 접근이 삭제됩니다.`))return;
-  const r=await api('adminUpload',{users:PENDING,replace});
+  if(replace&&!confirm(`${ROLE} 명단을 ${PENDING.length}명으로 전체 교체할까요?\n이번 명단에 없는 ${ROLE}은 접근이 삭제됩니다.`))return;
+  const r=await api('adminUpload',{users:PENDING,role:ROLE,replace});
   if(!r.ok){toast(r.msg);return}
-  toast(`추가 ${r.added}명 · 수정 ${r.updated}명${replace?` · 삭제 ${r.removed}명`:''}`);
+  toast(`추가 ${r.added}명 · 수정 ${r.updated}명${replace?` · 삭제 ${r.removed}명`:''}${r.skipped?` · 제외 ${r.skipped}명(관리자 계정)`:''}`);
   PENDING=[]; $('#paste').value=''; preview(); refreshUsers();
+}
+async function downloadList(){
+  const L=USERS.filter(u=>u.role===ROLE);
+  if(!L.length){toast('다운로드할 명단이 없어요');return}
+  try{ await loadXLSX() }catch(e){ toast('엑셀 도구를 불러오지 못했어요');return }
+  const rows=[['사번(코드)','이름','센터','권한','상태','비밀번호','최근접속']].concat(
+    L.map(u=>[u.id,u.name,u.center,u.isSuper?'최고관리자':u.role,u.status,u.changed?'변경완료':'초기비번',u.last||'']));
+  const ws=XLSX.utils.aoa_to_sheet(rows); ws['!cols']=[{wch:14},{wch:10},{wch:12},{wch:10},{wch:6},{wch:10},{wch:17}];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,ROLE+'명단');
+  const d=new Date(), ymd=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  XLSX.writeFile(wb,`전산매뉴얼_${ROLE}명단_${ymd}.xlsx`);
 }
 
 /* ════════ 시작 ════════ */
