@@ -169,9 +169,17 @@ details.rawtxt>div{margin-top:6px;background:#fff;border:1.5px solid #ddd;border
 .vnav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:var(--line);background:#fff}
 .vnav .go{font-size:17px;padding:7px 18px}
 .vnav .go[disabled]{opacity:.35;pointer-events:none}
-#zoom{position:fixed;inset:0;background:#111;z-index:60;overflow:auto;display:flex}
-#zoom img{width:auto;max-width:none;height:auto;min-width:100%;margin:auto;display:block}
-#zoom .x{position:fixed;top:12px;right:12px}
+#zoom{position:fixed;inset:0;background:#1d1a19;z-index:60}
+.zwrap{position:absolute;inset:0;overflow:auto;display:flex;cursor:grab;touch-action:pan-x pan-y}
+.zwrap.drag{cursor:grabbing}
+.zwrap img{display:block;margin:auto;flex:none;max-width:none;height:auto;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.5);user-select:none}
+#zoom .x{position:fixed;top:12px;right:12px;z-index:2}
+.zbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#fff;border:var(--line);border-radius:999px;padding:6px 8px;z-index:2;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.zbar button{border:2px solid var(--ink);background:#fff;border-radius:999px;min-width:38px;height:36px;font-size:20px;font-weight:900;line-height:1;padding:0 10px}
+.zbar button.fit{font-size:13px;font-weight:800}
+.zbar button:hover{background:#fff3e6}
+.zbar .pct{min-width:56px;text-align:center;font-weight:900;font-size:15px}
+.zhint{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:6px 14px;border-radius:999px;z-index:2;pointer-events:none;transition:opacity .4s}
 
 /* ── 모달 (비번/관리자) ── */
 .modal{position:fixed;inset:0;background:rgba(43,34,32,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px}
@@ -324,7 +332,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
     </div>
   </div>
 </div>
-<div id="zoom" class="hidden" onclick="closeZoom()"><img id="zimg" src="" alt=""><button class="x" onclick="closeZoom()">✕</button></div>
+<div id="zoom" class="hidden">
+  <div class="zwrap" id="zwrap"><img id="zimg" src="" alt="" draggable="false"></div>
+  <div class="zhint" id="zhint">Ctrl + 마우스 휠로 확대·축소 · 끌어서 이동 · 더블클릭 맞춤</div>
+  <div class="zbar"><button onclick="zstep(-1)" title="축소">−</button><span class="pct" id="zpct">100%</span><button onclick="zstep(1)" title="확대">＋</button><button class="fit" onclick="zfit()">화면 맞춤</button></div>
+  <button class="x" onclick="closeZoom()">✕</button>
+</div>
 
 <!-- 비밀번호 변경 -->
 <div id="pwModal" class="modal hidden">
@@ -514,7 +527,7 @@ $('#pwForm').onsubmit=async e=>{
 
 /* ════════ 데이터 ════════ */
 async function loadData(){
-  const r=await fetch('data.json?v=261130'); DATA=await r.json();
+  const r=await fetch('data.json',{cache:'no-cache'}); DATA=await r.json();
   DATA.byN={}; DATA.slides.forEach(s=>{DATA.byN[s.n]=s; s._t=norm(s.title); s._x=norm(s.text+' '+(s.notes||'')); s._k=norm(s.kw)});
   DATA.byCh={}; DATA.chapters.forEach((c,i)=>{c.idx=i+1; DATA.byCh[c.id]=c; c.list=c.slides.map(n=>DATA.byN[n]).filter(Boolean)});
   ORDER=DATA.chapters.flatMap(c=>c.slides);
@@ -713,10 +726,54 @@ function closeViewer(silent){
     const memoView=!!document.querySelector('.tabs .on')&&document.querySelector('.tabs .on').textContent.includes('내 메모');
     history.replaceState(null,'',memoView?'#/memo':ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); const y=scrollY; route(); window.scrollTo({top:y}); }
 }
-function openZoom(){ $('#zimg').src=$('#vimg').src; $('#zoom').classList.remove('hidden') }
+/* ── 확대 보기: Ctrl+휠 / 버튼 / 끌어서 이동 / 두 손가락 ── */
+let ZS=1, ZFIT=1;
+function openZoom(){
+  const im=$('#zimg'); $('#zoom').classList.remove('hidden');
+  const h=$('#zhint'); h.style.opacity=1; clearTimeout(h._t); h._t=setTimeout(()=>h.style.opacity=0,2500);
+  im.onload=zfit; im.src=$('#vimg').src; if(im.complete&&im.naturalWidth) zfit();
+}
 function closeZoom(){ $('#zoom').classList.add('hidden') }
+function zfit(){
+  const im=$('#zimg'), w=$('#zwrap'); if(!im.naturalWidth) return;
+  ZFIT=Math.min((w.clientWidth-30)/im.naturalWidth,(w.clientHeight-90)/im.naturalHeight);
+  zset(ZFIT);
+}
+function zset(scale,cx,cy){
+  const im=$('#zimg'), w=$('#zwrap'); if(!im.naturalWidth) return;
+  scale=Math.max(ZFIT*0.4,Math.min(ZFIT*5,scale));
+  const r=im.getBoundingClientRect();
+  if(cx==null){ const wr=w.getBoundingClientRect(); cx=wr.left+wr.width/2; cy=wr.top+wr.height/2 }
+  const px=r.width?(cx-r.left)/r.width:.5, py=r.height?(cy-r.top)/r.height:.5;
+  ZS=scale; im.style.width=Math.round(im.naturalWidth*ZS)+'px';
+  const r2=im.getBoundingClientRect();
+  w.scrollLeft+=(r2.left+px*r2.width)-cx; w.scrollTop+=(r2.top+py*r2.height)-cy;
+  $('#zpct').textContent=Math.round(ZS/ZFIT*100)+'%';
+}
+function zstep(d){ zset(ZS*(d>0?1.25:1/1.25)) }
+(()=>{
+  const z=$('#zoom'), w=$('#zwrap');
+  z.addEventListener('wheel',e=>{ if(e.ctrlKey||e.metaKey){ e.preventDefault(); zset(ZS*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY) } },{passive:false});
+  w.addEventListener('dblclick',e=>{ Math.abs(ZS-ZFIT)<0.01? zset(ZFIT*2,e.clientX,e.clientY) : zfit() });
+  let drag=null;
+  w.addEventListener('mousedown',e=>{ if(e.button!==0)return; drag={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop}; w.classList.add('drag'); e.preventDefault() });
+  addEventListener('mousemove',e=>{ if(!drag)return; w.scrollLeft=drag.l-(e.clientX-drag.x); w.scrollTop=drag.t-(e.clientY-drag.y) });
+  addEventListener('mouseup',()=>{ drag=null; w.classList.remove('drag') });
+  let pinch=null; const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  w.addEventListener('touchstart',e=>{ if(e.touches.length===2) pinch={d:dist(e.touches),s:ZS} },{passive:true});
+  w.addEventListener('touchmove',e=>{ if(pinch&&e.touches.length===2){ e.preventDefault();
+    const cx=(e.touches[0].clientX+e.touches[1].clientX)/2, cy=(e.touches[0].clientY+e.touches[1].clientY)/2;
+    zset(pinch.s*dist(e.touches)/pinch.d,cx,cy) } },{passive:false});
+  w.addEventListener('touchend',e=>{ if(e.touches.length<2) pinch=null });
+  addEventListener('resize',()=>{ if(!z.classList.contains('hidden')){ const rel=ZS/ZFIT; zfit(); zset(ZFIT*rel) } });
+})();
 document.addEventListener('keydown',e=>{
-  if(!$('#zoom').classList.contains('hidden')){ if(e.key==='Escape') closeZoom(); return }
+  if(!$('#zoom').classList.contains('hidden')){
+    if(e.key==='Escape') closeZoom();
+    else if((e.ctrlKey||e.metaKey)&&(e.key==='='||e.key==='+')){ e.preventDefault(); zstep(1) }
+    else if((e.ctrlKey||e.metaKey)&&e.key==='-'){ e.preventDefault(); zstep(-1) }
+    else if((e.ctrlKey||e.metaKey)&&e.key==='0'){ e.preventDefault(); zfit() }
+    return }
   if($('#viewer').classList.contains('hidden')) return;
   if(/TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
   if(e.key==='ArrowLeft') step(-1); else if(e.key==='ArrowRight') step(1); else if(e.key==='Escape') closeViewer();
