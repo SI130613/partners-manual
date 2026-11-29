@@ -229,6 +229,12 @@ table.ut{width:100%;border-collapse:collapse;font-size:13.5px}
 .admTop{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .admTop input{flex:1;border:2px solid var(--ink);border-radius:999px;padding:7px 14px;font-size:14px}
 .preview{font-size:13px;margin-top:6px;color:#2b8a3e;font-weight:700}
+.pvlist{display:flex;flex-wrap:wrap;gap:4px;max-height:130px;overflow:auto;margin-top:6px;padding:6px;background:#fff;border:1.5px solid #ddd;border-radius:10px}
+.pvlist span{font-size:12px;font-weight:700;color:var(--ink);background:#f1f3f5;border-radius:8px;padding:2px 7px}
+.pvlist span.warn{background:#fff0d6;color:#b35c00;border:1.5px solid #ffa94d}
+.pvlist span.skip{background:#f8f9fa;color:#adb5bd;text-decoration:line-through}
+.pvnote{font-size:12px;color:#b35c00;margin-top:4px;font-weight:700}
+.ut button.role{border-color:#7950f2;color:#7950f2}
 .atabs{display:flex;gap:8px;justify-content:center;margin:8px 0 4px;flex-wrap:wrap}
 .atab{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 16px;font-family:'Jua';font-size:17px;color:var(--ink)}
 .atab b{font-family:Pretendard;font-size:13px;color:var(--muted);font-weight:800}
@@ -488,6 +494,9 @@ function mock(b){
         if(u){ if(sup(u)||(u.role==='관리자'&&role!=='관리자')){sk++;return} if(n.name)u.name=n.name;if(n.center)u.center=n.center;u.role=role;up++}
         else {U.push({id:n.id,name:n.name,center:n.center,role,pw:'1234',status:'사용',changed:false,last:''});a++}});
       if(b.replace){const L=U.length;U=U.filter(u=>sup(u)||u.role!==role||keep[u.id]);rm=L-U.length} save(); return{ok:true,added:a,updated:up,removed:rm,skipped:sk}}
+    case 'adminSetRole':{ if(!isAdm)return deny; if(!sup(me))return{ok:false,msg:'권한 변경은 최고관리자만 할 수 있어요.'};
+      const t=U.find(x=>x.id===b.id); if(!t)return{ok:false,msg:'해당 사번이 없습니다.'}; const e=guard(t); if(e)return{ok:false,msg:e};
+      t.role=b.role==='관리자'?'관리자':'지점장'; save(); return{ok:true}}
     case 'adminReset': case 'adminToggle': case 'adminDelete':{ if(!isAdm)return deny; const t=U.find(x=>x.id===b.id); if(!t)return{ok:false,msg:'해당 사번이 없습니다.'};
       const e=guard(t); if(e)return{ok:false,msg:e};
       if(b.action==='adminReset'){t.pw='1234';t.changed=false} else if(b.action==='adminToggle'){t.status=t.status==='중지'?'사용':'중지'} else U=U.filter(x=>x!==t);
@@ -853,7 +862,7 @@ function setRole(r){
 async function refreshUsers(){
   $('#ubody').innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px">불러오는 중…</td></tr>';
   const r=await api('adminList'); if(!r.ok){toast(r.msg);return}
-  USERS=r.users; SUPER=!!r.isSuper;
+  USERS=r.users; SUPER=!!r.isSuper; preview();
   $('#atabAdmin').classList.toggle('hidden',!SUPER);
   if(!SUPER&&ROLE==='관리자') ROLE='지점장';
   drawUsers();
@@ -870,16 +879,27 @@ function drawUsers(){
     <td><span class="tag ${u.changed?'y':'n'}">${u.changed?'변경완료':'초기비번'}</span>${u.status==='중지'?' <span class="tag n">중지</span>':''}</td><td>${esc(u.last||'-')}</td>
     <td>${!can(u)?(u.isSuper?'<small style="color:var(--muted)">최고관리자</small>':''):`<button onclick="adm('adminReset','${esc(u.id)}','${esc(u.name)}님 비밀번호를 1234로 초기화할까요?')">비번초기화</button>
       <button onclick="adm('adminToggle','${esc(u.id)}')">${u.status==='중지'?'사용재개':'사용중지'}</button>
+      ${SUPER?`<button class="role" onclick="setUserRole('${esc(u.id)}','${u.role==='관리자'?'지점장':'관리자'}','${esc(u.name)}')">${u.role==='관리자'?'지점장으로':'관리자로'}</button>`:''}
       <button class="del" onclick="adm('adminDelete','${esc(u.id)}','${esc(u.name)}님(${esc(u.id)})의 접근 권한을 삭제할까요?')">삭제</button>`}</td></tr>`).join('')
     ||`<tr><td colspan="6" style="text-align:center;padding:20px">등록된 ${ROLE}이 없어요</td></tr>`;
 }
 async function adm(action,id,ask){ if(ask&&!confirm(ask))return; const r=await api(action,{id}); if(!r.ok){toast(r.msg);return} toast('처리되었어요'); refreshUsers() }
 
+async function setUserRole(id,role,name){
+  if(!confirm(`${name}님을 '${role}'(으)로 바꿀까요?\n비밀번호와 메모는 그대로 유지돼요.`))return;
+  const r=await api('adminSetRole',{id,role}); if(!r.ok){toast(r.msg);return}
+  toast(`${name}님 → ${role}로 변경했어요`); refreshUsers();
+}
 async function addOne(){
   const u={id:$('#oneId').value.replace(/\s/g,''),name:$('#oneName').value.trim(),center:$('#oneCen').value.trim()};
   if(!/^[0-9A-Za-z]{4,}$/.test(u.id)){toast('사번(코드)을 확인해주세요');$('#oneId').focus();return}
   if(!u.name){toast('이름을 입력해주세요');$('#oneName').focus();return}
-  if(USERS.some(x=>x.id===u.id)&&!confirm(`${u.id}는 이미 등록되어 있어요. 이름/센터를 수정할까요?`))return;
+  const ex=USERS.find(x=>x.id===u.id);
+  if(ex&&ex.isSuper){toast('최고관리자 계정은 바꿀 수 없어요');return}
+  if(ex&&ex.role!==ROLE){
+    if(ROLE==='지점장'){toast(`${ex.name}님은 관리자예요. 관리자 명단에서 '지점장으로' 버튼을 써주세요`);return}
+    if(!confirm(`${ex.name}님(${u.id})은 지금 지점장이에요. 관리자로 바꿀까요?\n(비밀번호는 그대로 유지돼요)`))return;
+  } else if(ex&&!confirm(`${u.id}는 이미 등록되어 있어요. 이름/센터를 수정할까요?`))return;
   const r=await api('adminUpload',{users:[u],role:ROLE,replace:false});
   if(!r.ok){toast(r.msg);return}
   toast(r.skipped?'최고관리자/관리자 계정은 여기서 바꿀 수 없어요':(r.added?`${u.name}님 추가 완료 (초기 비번 1234)`:`${u.name}님 정보 수정 완료`));
@@ -904,7 +924,15 @@ function parseRows(rows){
     .filter(u=>/^[0-9A-Za-z]{4,}$/.test(u.id));
 }
 $('#paste').oninput=()=>{ PENDING=parseRows($('#paste').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(/\t|,/))); preview() };
-function preview(){ $('#pvw').textContent=PENDING.length?`✅ ${PENDING.length}명 인식됨 (예: ${PENDING.slice(0,2).map(u=>u.name||u.id).join(', ')}…) → ${ROLE} 명단에 올라가요`:'' }
+function conflictOf(u){ const x=USERS.find(v=>v.id===u.id); if(!x||x.role===ROLE) return ''; return x.isSuper?'skip':(ROLE==='지점장'?'skip':'warn') }
+function preview(){
+  if(!PENDING.length){ $('#pvw').innerHTML=''; return }
+  const w=PENDING.filter(u=>conflictOf(u)==='warn'), k=PENDING.filter(u=>conflictOf(u)==='skip');
+  $('#pvw').innerHTML=`✅ ${PENDING.length}명 인식됨 → ${ROLE} 명단에 올라가요`
+    +`<div class="pvlist">${PENDING.map(u=>{const c=conflictOf(u);return `<span class="${c}" title="${esc(u.id)} ${esc(u.center)}">${esc(u.name||'(이름없음)')} ${esc(u.id)}</span>`}).join('')}</div>`
+    +(w.length?`<div class="pvnote">⚠️ 주황색 ${w.length}명은 지금 지점장이에요. 올리면 관리자로 바뀌어요.</div>`:'')
+    +(k.length?`<div class="pvnote" style="color:#868e96">회색 줄 ${k.length}명은 ${ROLE==='지점장'?'관리자 계정이라':'최고관리자라'} 바뀌지 않아요.</div>`:'');
+}
 async function loadXLSX(){ if(!window.XLSX){ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}) } }
 $('#xfile').onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -916,8 +944,15 @@ $('#xfile').onchange=async e=>{
 };
 async function upload(replace){
   if(!PENDING.length){toast('먼저 명단을 붙여넣거나 엑셀을 올려주세요');return}
-  if(replace&&!confirm(`${ROLE} 명단을 ${PENDING.length}명으로 전체 교체할까요?\n이번 명단에 없는 ${ROLE}은 접근이 삭제됩니다.`))return;
-  const r=await api('adminUpload',{users:PENDING,role:ROLE,replace});
+  let list=PENDING;
+  const w=list.filter(u=>conflictOf(u)==='warn');
+  if(w.length){
+    const names=w.map(u=>`${u.name||''}(${u.id})`).join(', ');
+    if(!confirm(`⚠️ 아래 ${w.length}명은 지금 '지점장'으로 등록되어 있어요.\n${names}\n\n[확인] 관리자로 바꿔서 올리기\n[취소] 이 사람들은 빼고 올리기`)) list=list.filter(u=>conflictOf(u)!=='warn');
+  }
+  if(!list.length){toast('올릴 인원이 없어요');return}
+  if(replace&&!confirm(`${ROLE} 명단을 ${list.length}명으로 전체 교체할까요?\n이번 명단에 없는 ${ROLE}은 접근이 삭제됩니다.`))return;
+  const r=await api('adminUpload',{users:list,role:ROLE,replace});
   if(!r.ok){toast(r.msg);return}
   toast(`추가 ${r.added}명 · 수정 ${r.updated}명${replace?` · 삭제 ${r.removed}명`:''}${r.skipped?` · 제외 ${r.skipped}명(관리자 계정)`:''}`);
   PENDING=[]; $('#paste').value=''; preview(); refreshUsers();
