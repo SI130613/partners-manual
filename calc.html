@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>암 담보 예상 지급액 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친근한 사내 교육 도구, 정확한 숫자
+   IDEA: 보험 보장분석 계산표 — 담보를 고르면 지급표가 채워지는 영수증
+   PICTURE: 오른쪽에 크게 뜨는 '예상 지급액' 합계와 담보×치료 지급표
+   COLOUR and TYPE: 메리츠 빨강 #e03131 주색, 크림 바탕, 고동 잉크 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 왼쪽 입력 카드, 오른쪽 결과(합계→표), 600px 아래에선 위아래로 */
+:root{color-scheme:light dark;--bg:light-dark(#fff7f3,#1f1615);--card:light-dark(#ffffff,#2a201e);--ink:light-dark(#2b2220,#f3ebe8);--mute:light-dark(#7a6d66,#b8aaa4);--line:light-dark(#2b2220,#f3ebe8);--soft:light-dark(#f1e6e1,#3a2e2b);--red:#e03131;--red2:light-dark(#ffe3e3,#4a2422);--ok:light-dark(#2f9e44,#69db7c);--shadow:light-dark(#f1c9c2,#120c0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
+.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 14px;display:flex;align-items:center;gap:16px}
+.top img{width:86px;height:86px;object-fit:contain;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.top h1{margin:0;font-size:clamp(26px,3.6vw,40px);line-height:1.1}
+.top p{margin:4px 0 0;opacity:.9;font-size:15px}
+.wrap{max-width:1320px;margin:0 auto;padding:22px max(3vw,14px) 40px;display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px 18px 20px;box-shadow:0 7px 0 var(--shadow)}
+.card+.card{margin-top:18px}
+.card h2{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:8px}
+.card h2 b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:400 18px 'Jua'}
+.hint{color:var(--mute);font-size:13px;margin:-4px 0 10px}
+.cov{border:2px solid var(--soft);border-radius:16px;padding:10px 12px;margin-top:8px}
+.cov.on{border-color:var(--red);background:var(--red2)}
+.cov label.t{display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer}
+.cov small{color:var(--mute);font-weight:600;font-size:12.5px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--red);flex:none}
+.amts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 30px}
+.pill{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:800 14px 'Noto Sans KR';cursor:pointer;min-height:36px}
+.pill.on{background:var(--ink);color:var(--card)}
+.pill:disabled{opacity:.35;cursor:default}
+.amt-in{margin:8px 0 0 30px;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.amt-in input{width:110px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font:600 16px 'Noto Sans KR';background:var(--card);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;border:2px solid var(--soft);border-radius:999px;padding:6px 12px 6px 8px;font-weight:700;font-size:14.5px;cursor:pointer;min-height:40px}
+.chip:has(input:checked){border-color:var(--red);background:var(--red2)}
+.tl{display:flex;flex-direction:column;gap:6px}
+.tr{display:flex;align-items:center;gap:8px;border:2px solid var(--soft);border-radius:14px;padding:6px 8px 6px 10px;min-height:46px}
+.tr.on{border-color:var(--red);background:var(--red2)}
+.tr label.n{flex:1;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;cursor:pointer}
+.pp{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.pp button{border:0;background:var(--card);color:var(--ink);font:800 13px 'Noto Sans KR';padding:6px 11px;cursor:pointer;min-height:34px}
+.pp button+button{border-left:2px solid var(--line)}
+.pp button.on{background:var(--red);color:#fff}
+.pp button:disabled{opacity:.35;cursor:default}
+.fix{font-size:12px;font-weight:800;color:var(--mute);border:2px dashed var(--soft);border-radius:999px;padding:4px 10px;flex:none}
+.sub{margin:8px 0 0;padding:10px;border-radius:14px;background:var(--soft)}
+.seg{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:9px 6px;font-weight:800;cursor:pointer;border-left:2px solid var(--line)}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--red);color:#fff}
+.row{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+.btns{display:flex;gap:8px;margin-top:16px}
+.go{flex:1;border:3px solid var(--line);border-radius:999px;background:linear-gradient(180deg,#ff8a6a,#e03131);color:#fff;font:400 22px 'Jua';padding:10px;box-shadow:0 5px 0 #a33;cursor:pointer;min-height:52px}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a33}
+.ghost{border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:800;padding:8px 14px;cursor:pointer;min-height:44px}
+.sum{display:flex;align-items:center;gap:18px;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px 22px;box-shadow:0 7px 0 var(--shadow)}
+.sum img{width:96px;height:96px;object-fit:contain}
+.sum .lab{font-family:'Jua';font-size:22px;color:var(--mute)}
+.sum .big{font-family:'Jua';font-size:clamp(40px,6vw,64px);line-height:1;color:var(--red);white-space:nowrap}
+.sum .big small{font-size:.45em;color:var(--ink)}
+.sum .cond{font-size:14px;color:var(--mute);margin-top:6px}
+.res{margin-top:18px}
+.scroll{overflow-x:auto;border:3px solid var(--line);border-radius:20px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--soft);text-align:right;white-space:nowrap}
+th{background:var(--ink);color:var(--card);font-weight:800;font-size:13px;line-height:1.3;text-align:center;white-space:normal;word-break:keep-all;vertical-align:bottom}
+th small{display:block;margin-top:3px;font-weight:800;color:#ffd43b;opacity:1;white-space:nowrap}
+td.it{text-align:left;white-space:normal;word-break:keep-all;min-width:150px;font-weight:600;line-height:1.4}
+td.it small{display:block;color:var(--mute);font-weight:500}
+td.bs{text-align:center;color:var(--mute);font-size:12.5px;white-space:normal;word-break:keep-all;width:56px}
+td.v{font-weight:800}
+td.z{color:var(--mute);text-align:center}
+td.o{text-align:center;color:var(--ok);font-weight:900;font-size:18px}
+tr.tot td{background:var(--red2);font-weight:900;border-bottom:0}
+tr.tot td.it{font-family:'Jua';font-size:18px}
+.notes{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.6}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+.empty img{width:120px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:0 5px;margin-right:4px;background:var(--soft);color:var(--mute);vertical-align:middle}
+.tag.nb{background:#ffe8cc;color:#c2410c}
+.sample{font-size:12.5px;color:var(--mute);text-align:right;margin-top:6px}
+@media(min-width:821px){.wrap>section:last-child{position:sticky;top:14px}}
+.amt-in{flex-wrap:wrap}.amt-in>span,.amt-in{white-space:nowrap}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+@media(min-width:821px) and (max-width:1180px){.wrap{grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px}}
+.mob{display:none}
+.mc{background:var(--card);border:3px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:12px;box-shadow:0 5px 0 var(--shadow)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--card);padding:10px 14px}
+.mh b{display:block;font-size:15px}.mh small{display:block;font-size:12px;color:#ffd43b;font-weight:800}
+.mh>span{font-family:'Jua';font-size:20px;white-space:nowrap;color:#ffd43b}
+.mc ul{list-style:none;margin:0;padding:4px 14px}
+.mc li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft);font-size:14.5px;font-weight:600;word-break:keep-all}
+.mc li:last-child{border-bottom:0}
+.mc li small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.mc li b{white-space:nowrap;font-size:15.5px}.mc li b.o{color:var(--ok);font-size:18px}
+.mc .none{margin:0;padding:12px 14px;color:var(--mute);font-size:14px}
+@media(max-width:640px){.desk{display:none}.mob{display:block}}
+@media(max-width:600px){.top{padding:14px}.top img{width:58px;height:58px}.top p{font-size:13px}.wrap{padding:14px 10px 30px;gap:14px}.card{padding:14px 12px;border-radius:20px}.sum{gap:12px;padding:14px 16px}.sum img{width:60px;height:60px}.sum .lab{font-size:17px}.sum .cond{font-size:12.5px}.chip{font-size:14px;padding:5px 10px 5px 7px}.amts,.amt-in{margin-left:0}.cov>div[style]{margin-left:0!important}.seg label{padding:8px 4px}}
+@media(prefers-reduced-motion:no-preference){.sum.pop .big{animation:pop .35s ease}@keyframes pop{0%{transform:scale(.9);opacity:.4}100%{transform:none;opacity:1}}}
+.emb{background:transparent}.emb .top{border-radius:24px;margin:0 0 4px}.emb .wrap{padding-left:0;padding-right:0;max-width:none}
+</style>
+</head>
+<body class="emb">
+<header class="top">
+  <img src="img/lion_money.png" alt="">
+  <div><h1>암 담보 예상 지급액 계산기</h1><p>가입한 담보와 치료를 고르면, 담보별로 받을 수 있는 금액을 한 표로 보여줘요.</p></div>
+</header>
+
+<main class="wrap">
+  <section>
+    <div class="card">
+      <h2><b>1</b>가입 담보 · 가입금액</h2>
+      <p class="hint">담보를 체크하고 가입금액을 고르세요.</p>
+      <div id="covs"></div>
+    </div>
+    <div class="card">
+      <h2><b>2</b>치료 내용</h2>
+      <div class="jua" style="font-size:17px;margin-bottom:6px">암 종류</div>
+      <div class="chips" id="cancers"></div>
+      <div class="jua" style="font-size:17px;margin:14px 0 6px">치료 종류 · 급여/비급여 <span style="font:600 12.5px 'Noto Sans KR';color:var(--mute)">치료마다 따로 골라요</span></div>
+      <div class="tl" id="treats"></div>
+      <div class="sub" id="examBox" hidden><div class="chips" id="exams"></div></div>
+      <label class="row" style="flex-wrap:wrap"><input type="checkbox" id="under1"><span style="white-space:nowrap">가입 후 1년 미만</span><span style="flex-basis:100%;padding-left:28px;font:500 12.5px 'Noto Sans KR';color:var(--mute)">암통치Ⅱ · 암통치(주요치료) 50% 지급</span></label>
+      <div class="btns"><button class="go" id="calc">확인하기 ▶</button></div>
+      <div class="btns"><button class="ghost" id="sample">샘플 불러오기</button><button class="ghost" id="reset">처음부터</button></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sum" id="sum">
+      <img src="img/detective.png" alt="">
+      <div>
+        <div class="lab">예상 지급액 합계</div>
+        <div class="big" id="big">—</div>
+        <div class="cond" id="cond">왼쪽에서 담보와 치료를 고르고 확인하기를 누르세요.</div>
+      </div>
+    </div>
+    <div class="res" id="res"><div class="scroll"><div class="empty"><img src="img/dino_check.png" alt=""><p class="jua" style="font-size:20px;margin:6px 0 0">여기에 담보별 지급표가 나와요</p></div></div></div>
+    <p class="notes">
+      · 기준: 통합치료비 정리(261127) 「2. 암통치 특약 보장 내용 정리 + 암주치」 표의 금액을 그대로 사용했어요.<br>
+      · 표적항암·면역항암은 <b>항암약물치료</b>에도 해당하고, 면역항암은 <b>표적항암약물</b>에도 포함돼요. 양성자·세기조절·<b>중입자</b>는 <b>항암방사선치료</b>(중입자는 암통치 표에 따로 항목이 없어 방사선치료로만, 암주치는 O), <b>Car-T</b>는 <b>항암약물치료</b>로만 계산(암주치는 O), 다빈치로봇은 <b>수술</b> 항목에도 함께 해당하고, 1~5종 수술비 담보가 있으면 <b>5종 수술</b>로 계산했어요.<br>
+      · 갑상선암·기타피부암 수술은 <b>유사암 수술</b> 금액으로 계산했어요. 암주요치료비는 가입금액을 넣으면 <b>연 1회</b> 1번만 더해요.<br>
+      · 다빈치로봇수술·중입자는 비급여만 선택돼요. 검사·통증완화·재활은 표의 (급여) 항목이라 <b>급여</b>를 골랐을 때만 지급돼요.<br>· 연간 기준: 암통치는 계약일, 암주치는 암 진단일. 실제 지급은 약관과 심사 결과에 따라 달라질 수 있는 <b>교육용 예상치</b>예요.
+    </p>
+    <p class="sample">교육용 샘플 · 사내교육 자료로 고객에게 교부·배포할 수 없습니다.</p>
+  </section>
+</main>
+
+<script>
+{
+/* ── 담보 (금액 단위: 만원) ── */
+const COV=[
+  {id:'basic',sh:'암통합치료비|(기본형)',name:'암통합치료비 (기본형)',amts:[4000,8000,10000]},
+  {id:'lite',sh:'암통합치료비|(실속형)', name:'암통합치료비 (실속형)',amts:[1000,3000,5000,7000]},
+  {id:'nb2',sh:'암통합치료비Ⅱ|(비급여)',  name:'암통합치료비 Ⅱ (비급여)',amts:[4000,7000,10000],half:true},
+  {id:'main',sh:'암통합치료비|(주요치료·비급여)', name:'암통합치료비 (주요치료)(비급여)',amts:[3000,5000,7000],half:true,sep:true},
+  {id:'s15',sh:'질병통합치료비|(1~5종 수술)',  name:'질병통합치료비 (1~5종 수술)',amts:[2000,4000,7000],sub2:'다빈치로봇수술 → 5종 수술로 지급'},
+  {id:'jc',sh:'암주요|치료비',   name:'암주요치료비',o:true,sub:'연 1회 · 최대 10년 · 가입금액 지급'},
+  {id:'jcnb',sh:'비급여|암주요치료비', name:'비급여 암주요치료비',o:true,sub:'비급여 · 제자리암/경계성종양 제외'}
+];
+const CANCER=[['gen','일반암'],['pro','전립선암'],['thy','갑상선암'],['skin','기타피부암'],['cis','제자리암·경계성종양']];
+const TREAT=[['surg','수술','both'],['robot','다빈치로봇수술','nb'],['rad','항암방사선','both'],['imrt','세기조절방사선','both'],['proton','양성자방사선','both'],['heavy','중입자치료','nb'],['drug','항암약물(일반)','both'],['target','표적항암약물','both'],['immune','면역항암약물','both'],['cart','Car-T 치료','both'],['pain','통증완화','both'],['rehab','재활','both'],['exam','검사','both']];
+const PAY={};  // 치료별 급여(gp)/비급여(nb)
+const EXAM=[['e1','내시경'],['e2','MRI'],['e3','PET'],['e4','특정단일유전자'],['e5','초음파'],['e6','CT'],['e7','특정생검조직병리'],['e8','NGS유전자패널']];
+/* 치료 → 해당 기본항목 */
+const FAM={surg:['surg'],robot:['surg','robot'],rad:['rad'],imrt:['rad','imrt'],proton:['rad','proton'],heavy:['rad'],drug:['drug'],target:['drug','target'],immune:['drug','target','immune'],cart:['drug'],pain:['pain'],rehab:['rehab']};
+const G=['gen','pro'], T=['thy','skin'], ALL=['gen','pro','thy','skin'];
+/* 지급표: fam, cancer, pay(any/nb/gp), 지급기준, 금액, 암주치(기본/비급여) */
+const ROWS=[
+ ['e1','암 내시경검사(급여)','연1회',ALL.concat('cis'),'gp',{basic:[5,5,5]},'',''],
+ ['e2','암 MRI촬영검사(급여)','연1회',ALL.concat('cis'),'gp',{basic:[5,5,5]},'',''],
+ ['e3','암 양전자단층촬영(PET)검사(급여)','연1회',ALL.concat('cis'),'gp',{basic:[5,5,5]},'',''],
+ ['e4','암 특정단일유전자검사(급여)','연1회',ALL.concat('cis'),'gp',{basic:[5,5,5]},'',''],
+ ['e5','암 초음파검사(급여)','연1회',ALL.concat('cis'),'gp',{basic:[5,10,10]},'',''],
+ ['e6','암 CT촬영검사(급여)','연1회',ALL.concat('cis'),'gp',{basic:[5,10,10]},'',''],
+ ['e7','암 특정생검조직병리검사(급여)','연1회',ALL.concat('cis'),'gp',{basic:[10,20,20]},'',''],
+ ['e8','암 특정NGS유전자패널검사(급여)','연1회',ALL.concat('cis'),'gp',{basic:[100,100,100]},'',''],
+ ['surg','암(유사암제외) 수술','회당',G,'any',{basic:[500,750,1000],lite:[250,500,750,1000]},'O','비급여만'],
+ ['surg','유사암 수술','회당',T.concat('cis'),'any',{basic:[100,150,200],lite:[50,100,150,200]},'O',''],
+ ['rad','암(유사암제외) 항암방사선치료','연1회',G,'any',{basic:[500,750,1000],lite:[250,500,750,1000]},'O','비급여만'],
+ ['rad','기타피부암 및 갑상선암 항암방사선치료','연1회',T,'any',{basic:[100,150,200],lite:[50,100,150,200]},'O','비급여만'],
+ ['drug','암(유사암제외) 항암약물치료','연1회',G,'any',{basic:[500,750,1000],lite:[250,500,750,1000]},'O','비급여만'],
+ ['drug','기타피부암 및 갑상선암 항암약물치료','연1회',T,'any',{basic:[100,150,200],lite:[50,100,150,200]},'O','비급여만'],
+ ['imrt','항암세기조절방사선치료','연1회',ALL,'any',{basic:[500,750,1000]},'O','비급여만'],
+ ['surg','비급여 암(유사암제외) 수술','회당',G,'nb',{nb2:[500,750,1000],main:[500,750,1000]},'O','비급여만'],
+ ['surg','비급여 유사암 수술','회당',T.concat('cis'),'nb',{nb2:[100,150,200],main:[100,150,200]},'O',''],
+ ['rad','비급여 암(유사암제외) 항암방사선치료','연1회',G,'nb',{nb2:[500,750,1000],main:[500,750,1000]},'O','O'],
+ ['rad','비급여 기타피부암 및 갑상선암 항암방사선치료','연1회',T,'nb',{nb2:[100,150,200],main:[100,150,200]},'O','O'],
+ ['drug','비급여 암(유사암제외) 항암약물치료','연1회',G,'nb',{nb2:[500,750,1000],main:[500,750,1000]},'O','O'],
+ ['drug','비급여 기타피부암 및 갑상선암 항암약물치료','연1회',T,'nb',{nb2:[100,150,200],main:[100,150,200]},'O','O'],
+ ['robot','비급여 암(특정암제외) 다빈치로봇수술','연1회',['gen','skin'],'nb',{basic:[500,1000,1000],nb2:[500,750,1000]},'O','O'],
+ ['robot','비급여 특정암(갑상선·전립선암) 다빈치로봇수술','연1회',['pro','thy'],'nb',{basic:[100,200,200],nb2:[100,150,200]},'O','O'],
+ ['target','비급여 표적항암약물허가치료','연1회',ALL,'nb',{basic:[1000,3000,3000],lite:[250,500,750,1000],nb2:[1000,2000,3000]},'O','O'],
+ ['immune','비급여 특정면역항암약물허가치료','연1회',ALL,'nb',{basic:[1000,3000,3000],lite:[250,500,750,1000],nb2:[1000,2000,3000]},'O','O'],
+ ['proton','비급여 항암양성자방사선치료','연1회',ALL,'nb',{basic:[1000,3000,3000],lite:[250,500,750,1000],nb2:[1000,2000,3000]},'O','O'],
+ ['robot','1~5종 수술비 (다빈치로봇수술 → 5종)','수술1회당',ALL,'any',{s15:[300,500,700]},'',''],
+ ['pain','암(유사암제외) 특정통증완화치료(급여)','연1회',G,'gp',{basic:[30,50,50]},'',''],
+ ['rehab','입원·외래 암 재활치료(급여)','1일당',ALL,'gp',{basic:[2,2,2]},'','']
+];
+
+const $=s=>document.querySelector(s);
+const won=v=>v>=10000?(v%10000===0?`${v/10000}억`:`${Math.floor(v/10000)}억 ${(v%10000).toLocaleString()}만`):`${v.toLocaleString()}만`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={on:{},amt:{},jcAmt:{}};
+
+function drawCovs(){
+  $('#covs').innerHTML=COV.map(c=>`<div class="cov${ST.on[c.id]?' on':''}">
+    <label class="t"><input type="checkbox" data-c="${c.id}"${ST.on[c.id]?' checked':''}>${esc(c.name)}</label>
+    ${c.o?`<div style="margin-left:30px"><small>${esc(c.sub)}</small><br><small>표에는 해당 여부(O)만 표시</small></div>
+      <div class="amt-in">가입금액 <input inputmode="numeric" data-ja="${c.id}" value="${ST.jcAmt[c.id]||''}" placeholder="선택"> 만원 <small>(넣으면 합계에 1번 더해요)</small></div>`
+    :`${c.sub2?`<div style="margin-left:30px"><small>${esc(c.sub2)}</small></div>`:''}${c.sep?`<div style="margin-left:30px"><small>암통치·암통치Ⅱ와 별개의 담보</small></div>`:''}<div class="amts">${c.amts.map(a=>`<button class="pill${ST.amt[c.id]===a?' on':''}" data-a="${c.id}:${a}"${ST.on[c.id]?'':' disabled'}>${won(a)}</button>`).join('')}</div>`}
+  </div>`).join('');
+}
+function chips(el,list,type,name){ $(el).innerHTML=list.map(([v,l])=>`<label class="chip"><input type="${type}" name="${name}" value="${v}">${esc(l)}</label>`).join('') }
+chips('#cancers',CANCER,'radio','cancer'); chips('#exams',EXAM,'checkbox','exam');
+function drawTreats(){
+  const on=new Set([...document.querySelectorAll('input[name=treat]:checked')].map(i=>i.value));
+  $('#treats').innerHTML=TREAT.map(([v,l,a])=>{
+    const p=PAY[v]||(a==='gp'?'gp':'nb');
+    const ctl=a==='both'?`<span class="pp"><button data-p="${v}:gp" class="${p==='gp'?'on':''}"${on.has(v)?'':' disabled'}>급여</button><button data-p="${v}:nb" class="${p==='nb'?'on':''}"${on.has(v)?'':' disabled'}>비급여</button></span>`
+      :`<span class="fix">${a==='gp'?'급여만':'비급여만'}</span>`;
+    return `<div class="tr${on.has(v)?' on':''}"><label class="n"><input type="checkbox" name="treat" value="${v}"${on.has(v)?' checked':''}>${esc(l)}</label>${ctl}</div>`;
+  }).join('');
+}
+drawTreats();
+$('#treats').addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b) return; const [v,p]=b.dataset.p.split(':'); PAY[v]=p; drawTreats() });
+document.querySelector('input[name=cancer][value=gen]').checked=true;
+drawCovs();
+
+$('#covs').addEventListener('click',e=>{
+  const p=e.target.closest('[data-a]'); if(p){ const [id,a]=p.dataset.a.split(':'); ST.amt[id]=+a; drawCovs(); return }
+});
+$('#covs').addEventListener('change',e=>{
+  const c=e.target.dataset.c; if(c){ ST.on[c]=e.target.checked; const cv=COV.find(x=>x.id===c); if(e.target.checked&&!cv.o&&!ST.amt[c]) ST.amt[c]=cv.amts[cv.amts.length-1]; drawCovs() }
+});
+$('#covs').addEventListener('input',e=>{ const j=e.target.dataset.ja; if(j) ST.jcAmt[j]=e.target.value.replace(/[^0-9]/g,'') });
+$('#treats').addEventListener('change',()=>{ drawTreats(); $('#examBox').hidden=!document.querySelector('input[name=treat][value=exam]').checked });
+
+function calc(){
+  const covs=COV.filter(c=>ST.on[c.id]&&(c.o||ST.amt[c.id]));
+  const cancer=document.querySelector('input[name=cancer]:checked').value;
+  const under=$('#under1').checked;
+  const treats=[...document.querySelectorAll('input[name=treat]:checked')].map(i=>i.value);
+  const exams=treats.includes('exam')?[...document.querySelectorAll('input[name=exam]:checked')].map(i=>i.value):[];
+  const fams=new Set([...treats.filter(t=>t!=='exam').flatMap(t=>FAM[t]),...exams]);
+  if(!covs.length||!fams.size){ $('#big').textContent='—'; $('#cond').textContent=!covs.length?'담보를 하나 이상 고르고 가입금액을 선택하세요.':'치료 종류를 하나 이상 고르세요.'; $('#res').innerHTML=''; return }
+  const payOf=t=>{const a=TREAT.find(x=>x[0]===t)[2]; return a==='both'?(PAY[t]||'nb'):a};
+  const sel=[...treats.filter(t=>t!=='exam').map(t=>({fams:FAM[t],pay:payOf(t)})),...(exams.length?[{fams:exams,pay:payOf('exam')}]:[])];
+  const hits=(x,r)=>x.fams.includes(r[0])&&(r[4]==='any'||r[4]===x.pay);
+  const rows=ROWS.filter(r=>r[3].includes(cancer)&&sel.some(x=>hits(x,r)));
+  const nbRow=r=>sel.some(x=>hits(x,r)&&x.pay==='nb');
+  const tot={}; covs.forEach(c=>tot[c.id]=0);
+  const cell=(r,c)=>{
+    if(c.o){ const m=c.id==='jc'?r[6]:r[7]; const ok=m==='O'||(m==='비급여만'&&nbRow(r)); return ok?'<td class="o">O</td>':'<td class="z">—</td>' }
+    const arr=r[5][c.id]; if(!arr) return '<td class="z">—</td>';
+    const i=c.amts.indexOf(ST.amt[c.id]); let v=arr.length===1?arr[0]:arr[i]; if(v==null) return '<td class="z">—</td>';
+    if(under&&c.half) v=v/2;
+    tot[c.id]+=v; return `<td class="v">${won(v)}</td>`;
+  };
+  const body=rows.map(r=>`<tr><td class="it">${r[4]==='nb'?'<span class="tag nb">비급여</span>':''}${esc(r[4]==='nb'?r[1].replace(/^비급여\s*/,''):r[1])}</td><td class="bs">${esc(r[2])}</td>${covs.map(c=>cell(r,c)).join('')}</tr>`).join('');
+  let jcSum=0; const jcHit=c=>rows.some(r=>{const m=c.id==='jc'?r[6]:r[7];return m==='O'||(m==='비급여만'&&nbRow(r))});
+  covs.filter(c=>c.o).forEach(c=>{ const a=+ST.jcAmt[c.id]||0; if(a&&jcHit(c)){ tot[c.id]=a; jcSum+=a } });
+  const grand=Object.values(tot).reduce((a,b)=>a+b,0);
+  const head=`<tr><th style="text-align:left">치료 항목</th><th>지급기준</th>${covs.map(c=>`<th>${c.sh.split('|').map(esc).join('<br>')}<small>${c.o?(ST.jcAmt[c.id]?won(+ST.jcAmt[c.id]):'해당 여부'):won(ST.amt[c.id])}</small></th>`).join('')}</tr>`;
+  const foot=`<tr class="tot"><td class="it">담보별 합계</td><td></td>${covs.map(c=>c.o?(tot[c.id]?`<td class="v">${won(tot[c.id])}<small style="display:block;font-size:11px;color:var(--mute)">연 1회</small></td>`:`<td class="o">${jcHit(c)?'O':'—'}</td>`):`<td class="v">${tot[c.id]?won(tot[c.id]):'—'}</td>`).join('')}</tr>`;
+  const mob=covs.map(c=>{
+    const items=rows.map(r=>{
+      let txt=null;
+      if(c.o){ const m=c.id==='jc'?r[6]:r[7]; if(m==='O'||(m==='비급여만'&&nbRow(r))) txt='O' }
+      else { const arr=r[5][c.id]; if(arr){ let v=arr.length===1?arr[0]:arr[c.amts.indexOf(ST.amt[c.id])]; if(v!=null){ if(under&&c.half) v=v/2; txt=won(v) } } }
+      return txt?`<li><span>${r[4]==='nb'?'<span class="tag nb">비급여</span>':''}${esc(r[4]==='nb'?r[1].replace(/^비급여\s*/,''):r[1])}<small>${esc(r[2])}</small></span><b class="${txt==='O'?'o':''}">${txt}</b></li>`:'';
+    }).join('');
+    const sumTxt=c.o?(tot[c.id]?won(tot[c.id])+' (연 1회)':(jcHit(c)?'해당 O':'해당 없음')):(tot[c.id]?won(tot[c.id]):'0');
+    return `<div class="mc"><div class="mh"><div><b>${esc(c.name)}</b><small>${c.o?(ST.jcAmt[c.id]?'가입금액 '+won(+ST.jcAmt[c.id]):'해당 여부만'):'가입금액 '+won(ST.amt[c.id])}</small></div><span>${sumTxt}</span></div>${items?`<ul>${items}</ul>`:'<p class="none">해당 항목 없음</p>'}</div>`;
+  }).join('');
+  $('#res').innerHTML=rows.length?`<div class="scroll desk"><table>${head}${body}${foot}</table></div><div class="mob">${mob}</div>`:`<div class="scroll"><div class="empty">선택한 암 종류·치료에 해당하는 항목이 없어요.</div></div>`;
+  $('#big').innerHTML=`${grand?won(grand):'0'}<small> 원</small>`;
+  const cn=CANCER.find(x=>x[0]===cancer)[1], tn=TREAT.filter(t=>treats.includes(t[0])).map(t=>`${t[1]}(${payOf(t[0])==='nb'?'비급여':'급여'})`).join('·');
+  $('#cond').textContent=`${cn} · ${tn}${under?' · 가입 1년 미만':''} 기준 (항목 ${rows.length}개)`;
+  const s=$('#sum'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
+}
+$('#calc').addEventListener('click',()=>{ calc(); if(innerWidth>1180) return;
+  const beh=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  try{ if(window.frameElement){ const f=window.frameElement.getBoundingClientRect(), r=$('#sum').getBoundingClientRect(); parent.scrollTo({top:parent.scrollY+f.top+r.top-12,behavior:beh}); return } }catch(e){}
+  $('#sum').scrollIntoView({behavior:beh,block:'start'}) });
+$('#sample').addEventListener('click',()=>{
+  ST.on={basic:true,nb2:true}; ST.amt={basic:10000,nb2:7000}; ST.jcAmt={}; drawCovs();
+  document.querySelector('input[name=cancer][value=gen]').checked=true;
+  document.querySelectorAll('input[name=treat]').forEach(i=>i.checked=i.value==='target'); for(const k in PAY) delete PAY[k]; PAY.target='nb'; drawTreats();
+  $('#under1').checked=false; $('#examBox').hidden=true;
+  calc();
+});
+$('#reset').addEventListener('click',()=>{
+  ST.on={};ST.amt={};ST.jcAmt={}; drawCovs();
+  document.querySelectorAll('input[name=treat],input[name=exam]').forEach(i=>i.checked=false); for(const k in PAY) delete PAY[k]; drawTreats();
+  document.querySelector('input[name=cancer][value=gen]').checked=true;
+  $('#under1').checked=false; $('#examBox').hidden=true; $('#big').textContent='—'; $('#cond').textContent='왼쪽에서 담보와 치료를 고르고 확인하기를 누르세요.'; $('#res').innerHTML='';
+});
+}
+</script>
+</body>
+</html>

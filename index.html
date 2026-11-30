@@ -63,6 +63,17 @@ img{user-select:none;-webkit-user-drag:none}
 
 /* ── 헤더 ── */
 header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 6px}
+.left{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.calcTab{display:flex;align-items:center;gap:6px;border:3px solid var(--ink);background:#fff;border-radius:18px;padding:4px 14px 4px 6px;font-family:'Jua';font-size:16px;line-height:1.1;color:var(--ink);text-align:left;box-shadow:0 4px 0 var(--shadow);cursor:pointer;transition:transform .1s}
+.calcTab:hover{transform:translateY(-2px)}
+.calcTab img{width:42px;height:42px;object-fit:contain}
+.calcTab b{color:var(--coral);font-weight:400;font-size:19px}
+.calcTab.on{background:var(--coral);color:#fff;border-color:var(--ink)}.calcTab.on b{color:#fff}
+.txHead{display:flex;align-items:center;gap:14px;margin:18px 4px 6px}.txHead img{width:78px}.txHead h2{font-family:'Jua';font-weight:400;font-size:32px;margin:0;color:#c92a2a}.txHead p{margin:2px 0 0;color:var(--muted);font-weight:600}
+.txGrp{margin:22px 4px 10px}.txGrp .pill{font-size:18px;padding:4px 16px}
+.txCover{max-width:360px;margin-top:10px}
+body.wide .wrap{max-width:1320px}
+#calcFrame{width:100%;border:0;display:block;min-height:900px;background:transparent}
 .brand{display:flex;align-items:center;gap:8px;cursor:pointer}
 .brand img{width:52px}
 .brand .t{font-family:'Jua';font-size:24px;line-height:1.05;white-space:nowrap}
@@ -284,6 +295,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
 @media (max-width:560px){
   .brand .t{font-size:19px}.brand img{width:42px}
   .me .who{display:none}
+  .calcTab{padding:3px 10px 3px 4px;font-size:13px}.calcTab img{width:32px;height:32px}.calcTab b{font-size:15px}.left{gap:8px}
   .me .ghost{font-size:12px;padding:5px 9px}
   .field label{width:66px;font-size:17px}
   body.isdemo{padding-top:44px}
@@ -330,7 +342,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
 <section id="app" class="hidden">
   <div class="wrap">
     <header class="top">
-      <div class="brand" onclick="go('')"><img src="img/lion.png" alt=""><div class="t">파트너스<br><b>전산</b> 매뉴얼</div></div>
+      <div class="left">
+        <div class="brand" onclick="go('')"><img src="img/lion.png" alt=""><div class="t">파트너스<br><b>전산</b> 매뉴얼</div></div>
+        <button class="calcTab" id="txTab" onclick="go('tx')"><img src="img/dino_check.png" alt=""><span>통합치료<br><b>담보보기</b></span></button>
+        <button class="calcTab" id="calcTab" onclick="go('calc')"><img src="img/lion_money.png" alt=""><span>암담보<br><b>계산하기</b></span></button>
+      </div>
       <div class="me">
         <span class="who" id="who"></span>
         <button class="ghost hidden" id="admBtn" onclick="openAdmin()">👑 관리자</button>
@@ -455,7 +471,8 @@ const CH_STYLE = {
   complete:{color:'var(--teal)',   img:'dino_check', badge:'계약 후'},
   collect: {color:'var(--lion)',   img:'lion_money', badge:'집금'},
   mobile:  {color:'var(--red)',    img:'tiger',      badge:'모바일'},
-  esign:   {color:'#4263eb',       img:'shark_coffee', badge:'NEW'}
+  esign:   {color:'#4263eb',       img:'shark_coffee', badge:'NEW'},
+  tx:      {color:'#c92a2a',       img:'dino_check',   badge:'담보'}
 };
 const QUICK = ['모바일동의','고객등록','외국인','직업','가계약조회','알릴의무','심사요청','승환','전자서명','해약환급금','누적조회','소득조회','집금책임액','증권출력','완전판매'];
 
@@ -589,8 +606,9 @@ async function loadData(){
   }
   if(PUB){ const r=await fetch('data.json',{cache:'no-cache'}); DATA=await r.json() }
   DATA.byN={}; DATA.slides.forEach(s=>{DATA.byN[s.n]=s; s._t=norm(s.title); s._x=norm(s.text+' '+(s.notes||'')); s._k=norm(s.kw)});
-  DATA.byCh={}; DATA.chapters.forEach((c,i)=>{c.idx=i+1; DATA.byCh[c.id]=c; c.list=c.slides.map(n=>DATA.byN[n]).filter(Boolean)});
-  ORDER=DATA.chapters.flatMap(c=>c.slides);
+  DATA.byCh={}; let ci=0; DATA.chapters.forEach(c=>{c.idx=c.hidden?0:++ci; DATA.byCh[c.id]=c; c.list=c.slides.map(n=>DATA.byN[n]).filter(Boolean)});
+  DATA.vis=DATA.chapters.filter(c=>!c.hidden);
+  ORDER=DATA.vis.flatMap(c=>c.slides);
   $('#chips').innerHTML=QUICK.map(k=>`<button class="chip" onclick="go('q/'+encodeURIComponent('${k}'))">#${k}</button>`).join('');
 }
 /* 장표 사진: 로그인한 사람에게만 서버가 보내줌 (데모 모드에선 로컬 파일) */
@@ -673,11 +691,41 @@ function showMemos(){
   let html=`<div class="sec" style="margin-top:4px">📝 내 메모 모아보기 <span style="color:var(--coral)">${L.length}건</span></div>`;
   html+=L.length?`<div class="results">`+L.map(n=>{const s=DATA.byN[n],c=DATA.byCh[s.ch],st=CH_STYLE[s.ch];
     return `<div class="res" onclick="go('s/${n}')"><div class="th" data-th="${n}" style="${thStyle(n)}"></div><div class="info">
-      <span class="pill" style="background:${st.color};font-size:13px">${c.idx}. ${esc(c.name)}</span>${memoBadge(n)}
+      <span class="pill" style="background:${st.color};font-size:13px">${c.idx?c.idx+". ":""}${esc(c.name)}</span>${memoBadge(n)}
       <div class="tt">${esc(s.title)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${DATA.byN[n].pg||n}</small></div>
       <details class="mm" open onclick="event.stopPropagation()"><summary>📝 내 메모</summary><div class="mmtxt">${esc(MEMOS[n].text)}</div><div class="mmdate">${memoDates(MEMOS[n])}</div></details></div></div>`}).join('')+`</div>`
     :`<div class="empty"><img src="img/dino_check.png" alt=""><p>아직 쓴 메모가 없어요</p><small>화면을 열고 오른쪽 아래 “➕ 내 메모 쓰기”를 눌러보세요</small></div>`;
   $('#view').innerHTML=withSide('memo',html); window.scrollTo({top:0});
+}
+
+function setTabs(on){ ['tx','calc'].forEach(k=>{ const t=document.getElementById(k+'Tab'); t&&t.classList.toggle('on',k===on) }) }
+/* ════════ 통합치료 담보보기 (별도 탭) ════════ */
+const TX_GRP=[['암','#e03131'],['뇌·심','#364fc7'],['상해·질병','#2b8a3e'],['치매','#9c36b5'],['치아','#e8590c']];
+function showTx(keepViewer){
+  if(!keepViewer) closeViewer(true);
+  const c=DATA.byCh.tx; if(!c){ showHome(); return }
+  $('#q').value=''; $('#view').dataset.ch='tx'; CTX=c.slides;
+  const cover=c.list.find(s=>s.pg===1);
+  let html=`<div class="txHead"><img src="img/dino_check.png" alt=""><div><h2>통합치료 담보보기</h2><p>담보별 보장 내용을 한눈에 · 카드를 누르면 크게 볼 수 있어요 (261127 기준)</p></div></div>`;
+  if(cover) html+=`<div class="txCover item" onclick="go('s/${cover.n}')"><div class="th" data-th="${cover.n}" style="${thStyle(cover.n)}"></div><div class="tt">📑 표지 · 목차 보기</div></div>`;
+  TX_GRP.forEach(([g,col])=>{
+    const L=c.list.filter(s=>s.grp===g); if(!L.length) return;
+    html+=`<div class="txGrp"><span class="pill" style="background:${col}">${esc(g)}</span></div><div class="list">`+L.map(s=>`
+      <div class="item" onclick="go('s/${s.n}')"><div class="th" data-th="${s.n}" style="${thStyle(s.n)}"><span class="no">p.${s.pg}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`;
+  });
+  $('#view').innerHTML=html;
+  if(!keepViewer) window.scrollTo({top:0});
+}
+/* ════════ 암 보장 계산기 (별도 탭) ════════ */
+let calcTimer=null;
+function showCalc(){
+  closeViewer(true); $('#q').value=''; $('#view').dataset.ch='';
+  $('#view').innerHTML=`<iframe id="calcFrame" src="calc.html?v=261130b" title="암 보장 계산기"></iframe>`;
+  window.scrollTo({top:0});
+  clearInterval(calcTimer);
+  document.body.classList.add('wide');
+  calcTimer=setInterval(()=>{ const f=$('#calcFrame'); if(!f){ clearInterval(calcTimer); return }
+    try{ const h=f.contentDocument.documentElement.scrollHeight; if(h&&Math.abs(h-f.offsetHeight)>4) f.style.height=h+'px' }catch(e){} },300);
 }
 
 /* ════════ 라우팅 ════════ */
@@ -687,10 +735,14 @@ function route(){
   if(!ME||!DATA) return;
   const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));
   const [kind,...rest]=h.split('/'); const arg=rest.join('/');
+  if(kind!=='calc'){ clearInterval(calcTimer); document.body.classList.remove('wide') }
+  setTabs(kind==='calc'?'calc':(kind==='tx'||arg==='tx')?'tx':'');
   if(kind==='ch'&&DATA.byCh[arg]) return showChapter(arg);
   if(kind==='q') return showSearch(arg);
   if(kind==='memo') return showMemos();
-  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()||!CTX.includes(+arg)) showChapter(s.ch,true); return openViewer(+arg) }
+  if(kind==='calc') return showCalc();
+  if(kind==='tx'||(kind==='ch'&&arg==='tx')) return showTx();
+  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()||!CTX.includes(+arg)) (s.ch==='tx'?showTx(true):showChapter(s.ch,true)); setTabs(s.ch==='tx'?'tx':''); return openViewer(+arg) }
   showHome();
 }
 
@@ -698,7 +750,7 @@ function route(){
 function showHome(){
   closeViewer(true); $('#q').value=''; $('#view').dataset.ch='';
   $('#view').innerHTML=`<div class="sec">📚 전산 챕터 바로가기</div><div class="grid">`+
-    DATA.chapters.map(c=>{const st=CH_STYLE[c.id];return `
+    DATA.vis.map(c=>{const st=CH_STYLE[c.id];return `
     <div class="card" onclick="go('ch/${c.id}')">
       <div class="num" style="background:${st.color}">${c.idx}</div>
       <span class="pill" style="background:${st.color}">${st.badge}</span>
@@ -711,9 +763,9 @@ function showHome(){
 }
 function tabsHtml(active){
   return `<nav class="tabs"><div class="ttl">📚 전산 챕터</div><button class="tab" onclick="go('')"><img src="img/lion_hello.png" alt="">홈</button><button class="tab ${active==='memo'?'on':''}" style="${active==='memo'?'background:#e0a800':''}" onclick="go('memo')"><img src="img/dino_check.png" alt="">📝 내 메모 (<span id="sideMemoCnt">${Object.keys(MEMOS).length}</span>)</button>`+
-    DATA.chapters.map(c=>{const st=CH_STYLE[c.id];return `<button class="tab ${c.id===active?'on':''}" style="${c.id===active?'background:'+st.color:''}" onclick="go('ch/${c.id}')"><img src="${chImg(c.id)}" alt="">${c.idx}. ${esc(c.name)}</button>`}).join('')+`</nav>`;
+    DATA.vis.map(c=>{const st=CH_STYLE[c.id];return `<button class="tab ${c.id===active?'on':''}" style="${c.id===active?'background:'+st.color:''}" onclick="go('ch/${c.id}')"><img src="${chImg(c.id)}" alt="">${c.idx}. ${esc(c.name)}</button>`}).join('')+`</nav>`;
 }
-function chNb(id){ const i=DATA.chapters.findIndex(c=>c.id===id); return {prev:DATA.chapters[i-1]||null,next:DATA.chapters[i+1]||null} }
+function chNb(id){ const L=DATA.vis, i=L.findIndex(c=>c.id===id); if(i<0) return {prev:null,next:null}; return {prev:L[i-1]||null,next:L[i+1]||null} }
 function chNavHtml(id){
   const {prev,next}=chNb(id);
   const btn=(c,dir)=>c?`<button class="${dir==='n'?'nx':''}" onclick="go('ch/${c.id}')">${dir==='p'?`<img src="${chImg(c.id)}" alt="">`:''}<span><small>${dir==='p'?'◀ 이전 챕터':'다음 챕터 ▶'}</small><b>${c.idx}. ${esc(c.name)}</b></span>${dir==='n'?`<img src="${chImg(c.id)}" alt="">`:''}</button>`
@@ -780,7 +832,7 @@ function showSearch(q){
     html+=`<div class="results">`+res.map(s=>{const c=DATA.byCh[s.ch],st=CH_STYLE[s.ch];const sn=snippet(s,q);
       const fromKw=!norm(s.title+s.text+(s.notes||'')).includes(norm(q.split(/\s+/)[0]));
       return `<div class="res" onclick="go('s/${s.n}')"><div class="th" data-th="${s.n}" style="${thStyle(s.n)}"></div><div class="info">
-        <span class="pill" style="background:${st.color};font-size:13px">${c.idx}. ${esc(c.name)}</span>${memoBadge(s.n)}
+        <span class="pill" style="background:${st.color};font-size:13px">${c.idx?c.idx+". ":""}${esc(c.name)}</span>${memoBadge(s.n)}
         <div class="tt">${hl(s.title,q)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${s.pg||s.n}</small></div>
         <div class="sn">${hl(sn,q)}</div>${fromKw?(inMemo(s.n,q)?'<div class="from">📝 내 메모에서 찾았어요</div>':'<div class="from">🖼️ 화면 캡처 속 글자에서 찾았어요</div>'):''}${memoFold(s.n)}</div></div>`}).join('')+`</div>`;
   }
@@ -794,7 +846,7 @@ function openViewer(n){
   const c=DATA.byCh[s.ch], st=CH_STYLE[s.ch], q=$('#q').value.trim();
   $('#vch').src=chImg(s.ch); $('#vtt').textContent=s.title; setVimg(n);
   const i=CTX.indexOf(n); $('#vcnt').textContent=`${i+1} / ${CTX.length}`;
-  $('#vpill').textContent=`${c.idx}. ${c.name}`; $('#vpill').style.background=st.color;
+  $('#vpill').textContent=c.idx?`${c.idx}. ${c.name}`:c.name; $('#vpill').style.background=st.color;
   const chMode=chapterMode(), nb=chMode?chNb(s.ch):{};
   const vp=$('#vprev'), vn=$('#vnext');
   vp.classList.remove('chjump'); vn.classList.remove('chjump'); vp.textContent='◀ 이전'; vn.textContent='다음 ▶';
@@ -834,7 +886,7 @@ function closeViewer(silent){
   $('#viewer').classList.add('hidden'); document.body.style.overflow=''; CUR=null; MEMO_EDIT=false;
   if(silent!==true){ const ch=$('#view').dataset.ch; const q=$('#q').value.trim();
     const memoView=!!document.querySelector('.tabs .on')&&document.querySelector('.tabs .on').textContent.includes('내 메모');
-    history.replaceState(null,'',memoView?'#/memo':ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); const y=scrollY; route(); window.scrollTo({top:y}); }
+    history.replaceState(null,'',memoView?'#/memo':ch==='tx'?'#/tx':ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); const y=scrollY; route(); window.scrollTo({top:y}); }
 }
 /* ── 확대 보기: Ctrl+휠 / 버튼 / 끌어서 이동 / 두 손가락 ── */
 let ZS=1, ZFIT=1;
