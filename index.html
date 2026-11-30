@@ -548,6 +548,7 @@ async function enter(u){
     $('#view').innerHTML=`<div class="empty"><img src="img/detective.png" alt=""><p>매뉴얼 불러오는 중…</p><small>잠시만 기다려주세요</small></div>`;
     try{ await loadData() }catch(e){ $('#view').innerHTML=`<div class="empty"><img src="img/cat_sad.png" alt=""><p>매뉴얼을 불러오지 못했어요</p><small>${esc(e.message)}</small></div>`; return }
     if(!ME) return;
+    $('#view').innerHTML='';
   }
   route(); loadMemos(); loadThumbs();
 }
@@ -689,7 +690,7 @@ function route(){
   if(kind==='ch'&&DATA.byCh[arg]) return showChapter(arg);
   if(kind==='q') return showSearch(arg);
   if(kind==='memo') return showMemos();
-  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()) showChapter(s.ch,true); return openViewer(+arg) }
+  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()||!CTX.includes(+arg)) showChapter(s.ch,true); return openViewer(+arg) }
   showHome();
 }
 
