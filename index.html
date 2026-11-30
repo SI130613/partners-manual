@@ -180,6 +180,12 @@ mark{background:#ffe066;color:inherit;border-radius:4px;padding:0 2px}
 .vimg img{min-height:120px;width:100%;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:zoom-in}
 .vtxt{padding:14px 16px 16px 4px;font-size:14.5px;line-height:1.65;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
 .vtxt .box+h4{margin-top:14px}
+.vtxt .box.toc{white-space:normal;padding:8px 10px}
+.toc .tl{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px}
+.toc a.tl:hover{background:#eef2ff}
+.toc .tl b{color:#4263eb;white-space:nowrap}
+.toc .tl.hd{font-weight:800;margin-top:4px}
+.toc .tl.lv1{padding-left:20px}
 .vtxt .box.memo{background:#fffbe6;border-style:dashed}
 .vtxt .vmemo:first-child{margin-top:0}
 details.rawtxt{margin-top:16px;font-size:13.5px;color:#5c504a}
@@ -448,7 +454,8 @@ const CH_STYLE = {
   inquiry: {color:'var(--purple)', img:'detective',  badge:'조회'},
   complete:{color:'var(--teal)',   img:'dino_check', badge:'계약 후'},
   collect: {color:'var(--lion)',   img:'lion_money', badge:'수납'},
-  mobile:  {color:'var(--red)',    img:'tiger',      badge:'모바일'}
+  mobile:  {color:'var(--red)',    img:'tiger',      badge:'모바일'},
+  esign:   {color:'#4263eb',       img:'shark_coffee', badge:'NEW'}
 };
 const QUICK = ['모바일동의','고객등록','외국인','직업','가계약조회','알릴의무','심사요청','승환','전자서명','해약환급금','누적조회','소득조회','집금책임액','증권출력','완전판매'];
 
@@ -666,7 +673,7 @@ function showMemos(){
   html+=L.length?`<div class="results">`+L.map(n=>{const s=DATA.byN[n],c=DATA.byCh[s.ch],st=CH_STYLE[s.ch];
     return `<div class="res" onclick="go('s/${n}')"><div class="th" data-th="${n}" style="${thStyle(n)}"></div><div class="info">
       <span class="pill" style="background:${st.color};font-size:13px">${c.idx}. ${esc(c.name)}</span>${memoBadge(n)}
-      <div class="tt">${esc(s.title)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${n}</small></div>
+      <div class="tt">${esc(s.title)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${DATA.byN[n].pg||n}</small></div>
       <details class="mm" open onclick="event.stopPropagation()"><summary>📝 내 메모</summary><div class="mmtxt">${esc(MEMOS[n].text)}</div><div class="mmdate">${memoDates(MEMOS[n])}</div></details></div></div>`}).join('')+`</div>`
     :`<div class="empty"><img src="img/dino_check.png" alt=""><p>아직 쓴 메모가 없어요</p><small>화면을 열고 오른쪽 아래 “➕ 내 메모 쓰기”를 눌러보세요</small></div>`;
   $('#view').innerHTML=withSide('memo',html); window.scrollTo({top:0});
@@ -722,7 +729,7 @@ function showChapter(id,keepViewer){
   $('#view').innerHTML=withSide(id,`
     <div class="chHead"><img src="${chImg(id)}" alt=""><div><h2><span style="color:${st.color}">${c.idx}.</span> ${esc(c.name)}</h2><p>화면 ${c.list.length}장 · 카드를 누르면 크게 볼 수 있어요</p></div></div>
     <div class="list">`+c.list.map(s=>`
-      <div class="item" onclick="go('s/${s.n}')"><div class="th" data-th="${s.n}" style="${thStyle(s.n)}"><span class="no">p.${s.n}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`+chNavHtml(id));
+      <div class="item" onclick="go('s/${s.n}')"><div class="th" data-th="${s.n}" style="${thStyle(s.n)}"><span class="no">p.${s.pg||s.n}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`+chNavHtml(id));
   CTX=c.slides;
   if(!keepViewer){ window.scrollTo({top:0}); const t=$('.tabs .on'); if(t&&innerWidth<=900) t.parentNode.scrollLeft=t.offsetLeft-40 }
 }
@@ -773,7 +780,7 @@ function showSearch(q){
       const fromKw=!norm(s.title+s.text+(s.notes||'')).includes(norm(q.split(/\s+/)[0]));
       return `<div class="res" onclick="go('s/${s.n}')"><div class="th" data-th="${s.n}" style="${thStyle(s.n)}"></div><div class="info">
         <span class="pill" style="background:${st.color};font-size:13px">${c.idx}. ${esc(c.name)}</span>${memoBadge(s.n)}
-        <div class="tt">${hl(s.title,q)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${s.n}</small></div>
+        <div class="tt">${hl(s.title,q)} <small style="color:var(--muted);font-family:Pretendard;font-size:13px">p.${s.pg||s.n}</small></div>
         <div class="sn">${hl(sn,q)}</div>${fromKw?(inMemo(s.n,q)?'<div class="from">📝 내 메모에서 찾았어요</div>':'<div class="from">🖼️ 화면 캡처 속 글자에서 찾았어요</div>'):''}${memoFold(s.n)}</div></div>`}).join('')+`</div>`;
   }
   $('#view').innerHTML=withSide('',html); window.scrollTo({top:0});
@@ -795,9 +802,10 @@ function openViewer(n){
   if(chMode&&i<=0&&nb.prev){ vp.disabled=false; vp.classList.add('chjump'); vp.textContent=`◀ ${nb.prev.idx}. ${nb.prev.name}` }
   const H=t=>q?hl(t,q):esc(t);
   const qHit=!!q&&norm(s.text).includes(norm(q.split(/\s+/)[0]));
-  $('#vtxt').innerHTML=(s.notes?`<h4>💡 참고 설명</h4><div class="box memo">${H(s.notes)}</div>`:'')
+  const tocHtml=s.toc?`<h4>📑 목차 <small style="font-family:Pretendard;font-size:12px;color:var(--muted)">눌러서 바로 이동</small></h4><div class="box toc">${s.toc.map(t=>t.n?`<a href="#/s/${t.n}" class="tl lv${t.lv}"><span>${esc(t.label)}</span><b>p.${t.pg}</b></a>`:`<div class="tl lv${t.lv} hd">${esc(t.label)}</div>`).join('')}</div>`:'';
+  $('#vtxt').innerHTML=tocHtml+(s.notes?`<h4>💡 참고 설명</h4><div class="box memo">${H(s.notes)}</div>`:'')
     +`<div class="vmemo" id="vmemo"></div>`
-    +(s.text?`<details class="rawtxt" ${qHit?'open':''}><summary>🔤 화면 속 글자를 텍스트로 보기${qHit?' (검색어 있음)':''}</summary><div>${H(s.text)}</div></details>`:'');
+    +(s.text&&!s.toc?`<details class="rawtxt" ${qHit?'open':''}><summary>🔤 화면 속 글자를 텍스트로 보기${qHit?' (검색어 있음)':''}</summary><div>${H(s.text)}</div></details>`:'');
   MEMO_EDIT=false; drawMemo(n);
   $('#viewer').classList.remove('hidden'); document.body.style.overflow='hidden';
   [CTX[i+1],CTX[i-1],CTX[i+2]].forEach(m=>{ if(m) getSlide(m).catch(()=>{}) });   // 다음 장 미리 받아두기
