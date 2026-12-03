@@ -66,6 +66,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .left{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
 .calcTab{display:flex;align-items:center;gap:6px;border:3px solid var(--ink);background:#fff;border-radius:18px;padding:4px 14px 4px 6px;font-family:'Jua';font-size:16px;line-height:1.1;color:var(--ink);text-align:left;box-shadow:0 4px 0 var(--shadow);cursor:pointer;transition:transform .1s}
 .calcTab:hover{transform:translateY(-2px)}
+@media(min-width:861px){.left{flex-wrap:nowrap}.me{flex-wrap:nowrap!important;white-space:nowrap;flex:none}.calcTab{padding:4px 11px 4px 5px;white-space:nowrap;flex:none}.calcTab img{width:38px;height:38px}}
+@media(max-width:1180px) and (min-width:861px){.me .who{display:none}.brand .t{font-size:21px}.brand img{width:46px}.me .ghost{font-size:12.5px;padding:5px 9px}.calcTab{font-size:14px}.calcTab b{font-size:17px}.left{gap:7px}}
 .calcTab img{width:42px;height:42px;object-fit:contain}
 .calcTab b{color:var(--coral);font-weight:400;font-size:19px}
 .calcTab.on{background:var(--coral);color:#fff;border-color:var(--ink)}.calcTab.on b{color:#fff}
@@ -346,6 +348,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
         <div class="brand" onclick="go('')"><img src="img/lion.png" alt=""><div class="t">파트너스<br><b>전산</b> 매뉴얼</div></div>
         <button class="calcTab" id="txTab" onclick="go('tx')"><img src="img/dino_check.png" alt=""><span>통합치료<br><b>담보보기</b></span></button>
         <button class="calcTab" id="calcTab" onclick="go('calc')"><img src="img/lion_money.png" alt=""><span>암담보<br><b>계산하기</b></span></button>
+        <button class="calcTab" id="fireTab" onclick="go('fire')"><img src="img/tiger.png" alt=""><span>화재보험<br><b>이론·설계</b></span></button>
       </div>
       <div class="me">
         <span class="who" id="who"></span>
@@ -472,7 +475,8 @@ const CH_STYLE = {
   collect: {color:'var(--lion)',   img:'lion_money', badge:'집금'},
   mobile:  {color:'var(--red)',    img:'tiger',      badge:'모바일'},
   esign:   {color:'#4263eb',       img:'shark_coffee', badge:'NEW'},
-  tx:      {color:'#c92a2a',       img:'dino_check',   badge:'담보'}
+  tx:      {color:'#c92a2a',       img:'dino_check',   badge:'담보'},
+  fire:    {color:'#e8590c',       img:'tiger',        badge:'화재'}
 };
 const QUICK = ['모바일동의','고객등록','외국인','직업','가계약조회','알릴의무','심사요청','승환','전자서명','해약환급금','누적조회','소득조회','집금책임액','증권출력','완전판매'];
 
@@ -698,17 +702,23 @@ function showMemos(){
   $('#view').innerHTML=withSide('memo',html); window.scrollTo({top:0});
 }
 
-function setTabs(on){ ['tx','calc'].forEach(k=>{ const t=document.getElementById(k+'Tab'); t&&t.classList.toggle('on',k===on) }) }
+function setTabs(on){ ['tx','calc','fire'].forEach(k=>{ const t=document.getElementById(k+'Tab'); t&&t.classList.toggle('on',k===on) }) }
 /* ════════ 통합치료 담보보기 (별도 탭) ════════ */
-const TX_GRP=[['암','#e03131'],['뇌·심','#364fc7'],['상해·질병','#2b8a3e'],['치매','#9c36b5'],['치아','#e8590c']];
-function showTx(keepViewer){
+const TABPG={
+  tx:{img:'dino_check',title:'통합치료 담보보기',sub:'담보별 보장 내용을 한눈에 · 카드를 누르면 크게 볼 수 있어요 (261127 기준)',
+      grp:[['암','#e03131'],['뇌·심','#364fc7'],['상해·질병','#2b8a3e'],['치매','#9c36b5'],['치아','#e8590c']]},
+  fire:{img:'tiger',title:'화재보험 이론·설계',sub:'재물보험 지침서 가이드 · 통화 → 물건 확인 → 업종별 설계 순서로 보면 돼요',
+      grp:[['시작하기','#e8590c'],['1차 통화·물건 확인','#1971c2'],['담보·주택 설계','#2b8a3e'],['업종별 설계','#c92a2a'],['고객발굴·목적물 가치','#9c36b5']]}
+};
+const isTabCh=id=>!!TABPG[id];
+function showTx(keepViewer,id='tx'){
   if(!keepViewer) closeViewer(true);
-  const c=DATA.byCh.tx; if(!c){ showHome(); return }
-  $('#q').value=''; $('#view').dataset.ch='tx'; CTX=c.slides;
+  const c=DATA.byCh[id], P=TABPG[id]; if(!c){ showHome(); return }
+  $('#q').value=''; $('#view').dataset.ch=id; CTX=c.slides;
   const cover=c.list.find(s=>s.pg===1);
-  let html=`<div class="txHead"><img src="img/dino_check.png" alt=""><div><h2>통합치료 담보보기</h2><p>담보별 보장 내용을 한눈에 · 카드를 누르면 크게 볼 수 있어요 (261127 기준)</p></div></div>`;
+  let html=`<div class="txHead"><img src="img/${P.img}.png" alt=""><div><h2>${esc(P.title)}</h2><p>${esc(P.sub)}</p></div></div>`;
   if(cover) html+=`<div class="txCover item" onclick="go('s/${cover.n}')"><div class="th" data-th="${cover.n}" style="${thStyle(cover.n)}"></div><div class="tt">📑 표지 · 목차 보기</div></div>`;
-  TX_GRP.forEach(([g,col])=>{
+  P.grp.forEach(([g,col])=>{
     const L=c.list.filter(s=>s.grp===g); if(!L.length) return;
     html+=`<div class="txGrp"><span class="pill" style="background:${col}">${esc(g)}</span></div><div class="list">`+L.map(s=>`
       <div class="item" onclick="go('s/${s.n}')"><div class="th" data-th="${s.n}" style="${thStyle(s.n)}"><span class="no">p.${s.pg}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`;
@@ -736,13 +746,14 @@ function route(){
   const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));
   const [kind,...rest]=h.split('/'); const arg=rest.join('/');
   if(kind!=='calc'){ clearInterval(calcTimer); document.body.classList.remove('wide') }
-  setTabs(kind==='calc'?'calc':(kind==='tx'||arg==='tx')?'tx':'');
+  setTabs(kind==='calc'?'calc':isTabCh(kind)?kind:(kind==='ch'&&isTabCh(arg))?arg:'');
   if(kind==='ch'&&DATA.byCh[arg]) return showChapter(arg);
   if(kind==='q') return showSearch(arg);
   if(kind==='memo') return showMemos();
   if(kind==='calc') return showCalc();
-  if(kind==='tx'||(kind==='ch'&&arg==='tx')) return showTx();
-  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()||!CTX.includes(+arg)) (s.ch==='tx'?showTx(true):showChapter(s.ch,true)); setTabs(s.ch==='tx'?'tx':''); return openViewer(+arg) }
+  if(isTabCh(kind)) return showTx(false,kind);
+  if(kind==='ch'&&isTabCh(arg)) return showTx(false,arg);
+  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()||!CTX.includes(+arg)) (isTabCh(s.ch)?showTx(true,s.ch):showChapter(s.ch,true)); setTabs(isTabCh(s.ch)?s.ch:''); return openViewer(+arg) }
   showHome();
 }
 
@@ -886,7 +897,7 @@ function closeViewer(silent){
   $('#viewer').classList.add('hidden'); document.body.style.overflow=''; CUR=null; MEMO_EDIT=false;
   if(silent!==true){ const ch=$('#view').dataset.ch; const q=$('#q').value.trim();
     const memoView=!!document.querySelector('.tabs .on')&&document.querySelector('.tabs .on').textContent.includes('내 메모');
-    history.replaceState(null,'',memoView?'#/memo':ch==='tx'?'#/tx':ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); const y=scrollY; route(); window.scrollTo({top:y}); }
+    history.replaceState(null,'',memoView?'#/memo':isTabCh(ch)?'#/'+ch:ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); const y=scrollY; route(); window.scrollTo({top:y}); }
 }
 /* ── 확대 보기: Ctrl+휠 / 버튼 / 끌어서 이동 / 두 손가락 ── */
 let ZS=1, ZFIT=1;
