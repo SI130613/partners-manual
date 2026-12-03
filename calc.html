@@ -107,6 +107,12 @@ tr.tot td.it{font-family:'Jua';font-size:18px}
 @media(max-width:600px){.top{padding:14px}.top img{width:58px;height:58px}.top p{font-size:13px}.wrap{padding:14px 10px 30px;gap:14px}.card{padding:14px 12px;border-radius:20px}.sum{gap:12px;padding:14px 16px}.sum img{width:60px;height:60px}.sum .lab{font-size:17px}.sum .cond{font-size:12.5px}.chip{font-size:14px;padding:5px 10px 5px 7px}.amts,.amt-in{margin-left:0}.cov>div[style]{margin-left:0!important}.seg label{padding:8px 4px}}
 @media(prefers-reduced-motion:no-preference){.sum.pop .big{animation:pop .35s ease}@keyframes pop{0%{transform:scale(.9);opacity:.4}100%{transform:none;opacity:1}}}
 .emb{background:transparent}.emb .top{border-radius:24px;margin:0 0 4px}.emb .wrap{padding-left:0;padding-right:0;max-width:none}
+.js-box{margin:8px 0 0 30px;padding:8px 10px;border:1.5px dashed #e9b8b8;border-radius:12px;background:#fff8f8}
+.js-box.on{border-style:solid;border-color:var(--red,#e03131);background:#fff1f1}
+.js-box .js-t{display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer}
+.js-box>small{display:block;margin:2px 0 0 24px;color:#868e96}
+.js-box .amt-in{margin:6px 0 0 0}
+.js-box input:disabled{background:#f1f3f5;opacity:.6}
 </style>
 </head>
 <body class="emb">
@@ -148,7 +154,7 @@ tr.tot td.it{font-family:'Jua';font-size:18px}
     <p class="notes">
       · 기준: 통합치료비 정리(261127) 「2. 암통치 특약 보장 내용 정리 + 암주치」 표의 금액을 그대로 사용했어요.<br>
       · 표적항암·면역항암은 <b>항암약물치료</b>에도 해당하고, 면역항암은 <b>표적항암약물</b>에도 포함돼요. 양성자·세기조절·<b>중입자</b>는 <b>항암방사선치료</b>(중입자는 암통치 표에 따로 항목이 없어 방사선치료로만, 암주치는 O), <b>Car-T</b>는 <b>항암약물치료</b>로만 계산(암주치는 O), 다빈치로봇은 <b>수술</b> 항목에도 함께 해당하고, 1~5종 수술비 담보가 있으면 <b>5종 수술</b>로 계산했어요.<br>
-      · 갑상선암·기타피부암 수술은 <b>유사암 수술</b> 금액으로 계산했어요. 암주요치료비는 가입금액을 넣으면 <b>연 1회</b> 1번만 더해요.<br>
+      · 갑상선암·기타피부암 수술은 <b>유사암 수술</b> 금액으로 계산했어요. 갑상선·전립선암 <b>다빈치</b>는 주요치료(비급여) 수술도 <b>특정암 금액(최대 200만)</b>으로 계산해요. 암주요치료비는 가입금액을 넣으면 <b>연 1회</b> 1번만 더해요.<br>
       · 다빈치로봇수술·중입자는 비급여만 선택돼요. 검사·통증완화·재활은 표의 (급여) 항목이라 <b>급여</b>를 골랐을 때만 지급돼요.<br>· 연간 기준: 암통치는 계약일, 암주치는 암 진단일. 실제 지급은 약관과 심사 결과에 따라 달라질 수 있는 <b>교육용 예상치</b>예요.
     </p>
     <p class="sample">교육용 샘플 · 사내교육 자료로 고객에게 교부·배포할 수 없습니다.</p>
@@ -210,13 +216,18 @@ const ROWS=[
 const $=s=>document.querySelector(s);
 const won=v=>v>=10000?(v%10000===0?`${v/10000}억`:`${Math.floor(v/10000)}억 ${(v%10000).toLocaleString()}만`):`${v.toLocaleString()}만`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ST={on:{},amt:{},jcAmt:{}};
+const ST={on:{},amt:{},jcAmt:{},jsOn:{},jsAmt:{}};
 
 function drawCovs(){
   $('#covs').innerHTML=COV.map(c=>`<div class="cov${ST.on[c.id]?' on':''}">
     <label class="t"><input type="checkbox" data-c="${c.id}"${ST.on[c.id]?' checked':''}>${esc(c.name)}</label>
     ${c.o?`<div style="margin-left:30px"><small>${esc(c.sub)}</small><br><small>표에는 해당 여부(O)만 표시</small></div>
-      <div class="amt-in">가입금액 <input inputmode="numeric" data-ja="${c.id}" value="${ST.jcAmt[c.id]||''}" placeholder="선택"> 만원 <small>(넣으면 합계에 1번 더해요)</small></div>`
+      <div class="amt-in">일반암 가입금액 <input inputmode="numeric" data-ja="${c.id}" value="${ST.jcAmt[c.id]||''}" placeholder="선택"> 만원 <small>(넣으면 합계에 1번 더해요)</small></div>
+      <div class="js-box${ST.jsOn[c.id]?' on':''}">
+        <label class="js-t"><input type="checkbox" data-js="${c.id}"${ST.jsOn[c.id]?' checked':''}> 기타피부암·갑상선암도 가입했어요</label>
+        <small>일반암과 <b>별도 금액</b>이에요 (보통 일반암 1,000만당 200만)</small>
+        <div class="amt-in">기타피부암·갑상선암 가입금액 <input inputmode="numeric" data-jsa="${c.id}" value="${ST.jsAmt[c.id]||''}" placeholder="${ST.jcAmt[c.id]?Math.round(ST.jcAmt[c.id]*0.2):'선택'}"${ST.jsOn[c.id]?'':' disabled'}> 만원</div>
+      </div>`
     :`${c.sub2?`<div style="margin-left:30px"><small>${esc(c.sub2)}</small></div>`:''}${c.sep?`<div style="margin-left:30px"><small>암통치·암통치Ⅱ와 별개의 담보</small></div>`:''}<div class="amts">${c.amts.map(a=>`<button class="pill${ST.amt[c.id]===a?' on':''}" data-a="${c.id}:${a}"${ST.on[c.id]?'':' disabled'}>${won(a)}</button>`).join('')}</div>`}
   </div>`).join('');
 }
@@ -242,7 +253,11 @@ $('#covs').addEventListener('click',e=>{
 $('#covs').addEventListener('change',e=>{
   const c=e.target.dataset.c; if(c){ ST.on[c]=e.target.checked; const cv=COV.find(x=>x.id===c); if(e.target.checked&&!cv.o&&!ST.amt[c]) ST.amt[c]=cv.amts[cv.amts.length-1]; drawCovs() }
 });
-$('#covs').addEventListener('input',e=>{ const j=e.target.dataset.ja; if(j) ST.jcAmt[j]=e.target.value.replace(/[^0-9]/g,'') });
+$('#covs').addEventListener('input',e=>{ const t=e.target, v=t.value.replace(/[^0-9]/g,'');
+  if(t.dataset.ja){ const j=t.dataset.ja; ST.jcAmt[j]=v; const sub=document.querySelector(`[data-jsa="${j}"]`); if(sub) sub.placeholder=v?Math.round(v*0.2):'선택' }
+  if(t.dataset.jsa) ST.jsAmt[t.dataset.jsa]=v; });
+$('#covs').addEventListener('change',e=>{ const j=e.target.dataset.js; if(!j) return; ST.jsOn[j]=e.target.checked;
+  if(e.target.checked&&!ST.jsAmt[j]&&ST.jcAmt[j]) ST.jsAmt[j]=String(Math.round(ST.jcAmt[j]*0.2)); drawCovs() });
 $('#treats').addEventListener('change',()=>{ drawTreats(); $('#examBox').hidden=!document.querySelector('input[name=treat][value=exam]').checked });
 
 function calc(){
@@ -259,28 +274,38 @@ function calc(){
   const rows=ROWS.filter(r=>r[3].includes(cancer)&&sel.some(x=>hits(x,r)));
   const nbRow=r=>sel.some(x=>hits(x,r)&&x.pay==='nb');
   const tot={}; covs.forEach(c=>tot[c.id]=0);
+  /* 암주요치료비: 제자리암·경계성 제외 / 기타피부암·갑상선암은 별도 가입금액 */
+  const isT=T.includes(cancer);
+  const jcCovers=c=>cancer!=='cis'&&(!isT||ST.jsOn[c.id]);
+  const jcAmtOf=c=>!jcCovers(c)?0:(isT?+ST.jsAmt[c.id]||0:+ST.jcAmt[c.id]||0);
+  const jcRow=(r,c)=>{ if(!jcCovers(c)) return false; const m=c.id==='jc'?r[6]:r[7]; return m==='O'||(m==='비급여만'&&nbRow(r)) };
+  const jcHit=c=>rows.some(r=>jcRow(r,c));
+  const jcLbl=c=>cancer==='cis'?'제자리암·경계성 제외':(isT&&!ST.jsOn[c.id])?'기타피부·갑상선 미가입':(jcAmtOf(c)?(isT?'기타피부·갑상선 ':'')+won(jcAmtOf(c)):'해당 여부');
+  /* 특정암(갑상선·전립선) 다빈치 → 주요치료(비급여) 수술도 특정암 금액(100/150/200) */
+  const spRobot=r=>c=>c.id==='main'&&['pro','thy'].includes(cancer)&&r[0]==='surg'&&r[4]==='nb'
+      &&sel.some(x=>x.fams.includes('robot')&&hits(x,r))&&!sel.some(x=>!x.fams.includes('robot')&&hits(x,r));
+  const valOf=(r,c)=>{ let arr=r[5][c.id]; if(!arr) return null; if(spRobot(r)(c)) arr=[100,150,200];
+    let v=arr.length===1?arr[0]:arr[c.amts.indexOf(ST.amt[c.id])]; if(v==null) return null; if(under&&c.half) v=v/2; return v };
   const cell=(r,c)=>{
-    if(c.o){ const m=c.id==='jc'?r[6]:r[7]; const ok=m==='O'||(m==='비급여만'&&nbRow(r)); return ok?'<td class="o">O</td>':'<td class="z">—</td>' }
-    const arr=r[5][c.id]; if(!arr) return '<td class="z">—</td>';
-    const i=c.amts.indexOf(ST.amt[c.id]); let v=arr.length===1?arr[0]:arr[i]; if(v==null) return '<td class="z">—</td>';
-    if(under&&c.half) v=v/2;
-    tot[c.id]+=v; return `<td class="v">${won(v)}</td>`;
+    if(c.o) return jcRow(r,c)?'<td class="o">O</td>':'<td class="z">—</td>';
+    const v=valOf(r,c); if(v==null) return '<td class="z">—</td>';
+    tot[c.id]+=v; return `<td class="v">${won(v)}${spRobot(r)(c)?'<small style="display:block;font-size:11px;color:var(--mute)">특정암 다빈치</small>':''}</td>`;
   };
   const body=rows.map(r=>`<tr><td class="it">${r[4]==='nb'?'<span class="tag nb">비급여</span>':''}${esc(r[4]==='nb'?r[1].replace(/^비급여\s*/,''):r[1])}</td><td class="bs">${esc(r[2])}</td>${covs.map(c=>cell(r,c)).join('')}</tr>`).join('');
-  let jcSum=0; const jcHit=c=>rows.some(r=>{const m=c.id==='jc'?r[6]:r[7];return m==='O'||(m==='비급여만'&&nbRow(r))});
-  covs.filter(c=>c.o).forEach(c=>{ const a=+ST.jcAmt[c.id]||0; if(a&&jcHit(c)){ tot[c.id]=a; jcSum+=a } });
+  let jcSum=0;
+  covs.filter(c=>c.o).forEach(c=>{ const a=jcAmtOf(c); if(a&&jcHit(c)){ tot[c.id]=a; jcSum+=a } });
   const grand=Object.values(tot).reduce((a,b)=>a+b,0);
-  const head=`<tr><th style="text-align:left">치료 항목</th><th>지급기준</th>${covs.map(c=>`<th>${c.sh.split('|').map(esc).join('<br>')}<small>${c.o?(ST.jcAmt[c.id]?won(+ST.jcAmt[c.id]):'해당 여부'):won(ST.amt[c.id])}</small></th>`).join('')}</tr>`;
+  const head=`<tr><th style="text-align:left">치료 항목</th><th>지급기준</th>${covs.map(c=>`<th>${c.sh.split('|').map(esc).join('<br>')}<small>${c.o?jcLbl(c):won(ST.amt[c.id])}</small></th>`).join('')}</tr>`;
   const foot=`<tr class="tot"><td class="it">담보별 합계</td><td></td>${covs.map(c=>c.o?(tot[c.id]?`<td class="v">${won(tot[c.id])}<small style="display:block;font-size:11px;color:var(--mute)">연 1회</small></td>`:`<td class="o">${jcHit(c)?'O':'—'}</td>`):`<td class="v">${tot[c.id]?won(tot[c.id]):'—'}</td>`).join('')}</tr>`;
   const mob=covs.map(c=>{
     const items=rows.map(r=>{
       let txt=null;
-      if(c.o){ const m=c.id==='jc'?r[6]:r[7]; if(m==='O'||(m==='비급여만'&&nbRow(r))) txt='O' }
-      else { const arr=r[5][c.id]; if(arr){ let v=arr.length===1?arr[0]:arr[c.amts.indexOf(ST.amt[c.id])]; if(v!=null){ if(under&&c.half) v=v/2; txt=won(v) } } }
+      if(c.o){ if(jcRow(r,c)) txt='O' }
+      else { const v=valOf(r,c); if(v!=null) txt=won(v) }
       return txt?`<li><span>${r[4]==='nb'?'<span class="tag nb">비급여</span>':''}${esc(r[4]==='nb'?r[1].replace(/^비급여\s*/,''):r[1])}<small>${esc(r[2])}</small></span><b class="${txt==='O'?'o':''}">${txt}</b></li>`:'';
     }).join('');
-    const sumTxt=c.o?(tot[c.id]?won(tot[c.id])+' (연 1회)':(jcHit(c)?'해당 O':'해당 없음')):(tot[c.id]?won(tot[c.id]):'0');
-    return `<div class="mc"><div class="mh"><div><b>${esc(c.name)}</b><small>${c.o?(ST.jcAmt[c.id]?'가입금액 '+won(+ST.jcAmt[c.id]):'해당 여부만'):'가입금액 '+won(ST.amt[c.id])}</small></div><span>${sumTxt}</span></div>${items?`<ul>${items}</ul>`:'<p class="none">해당 항목 없음</p>'}</div>`;
+    const sumTxt=c.o?(tot[c.id]?won(tot[c.id])+' (연 1회)':(jcHit(c)?'해당 O':(isT&&!ST.jsOn[c.id]?'기타피부·갑상선 미가입':'해당 없음'))):(tot[c.id]?won(tot[c.id]):'0');
+    return `<div class="mc"><div class="mh"><div><b>${esc(c.name)}</b><small>${c.o?jcLbl(c):'가입금액 '+won(ST.amt[c.id])}</small></div><span>${sumTxt}</span></div>${items?`<ul>${items}</ul>`:'<p class="none">해당 항목 없음</p>'}</div>`;
   }).join('');
   $('#res').innerHTML=rows.length?`<div class="scroll desk"><table>${head}${body}${foot}</table></div><div class="mob">${mob}</div>`:`<div class="scroll"><div class="empty">선택한 암 종류·치료에 해당하는 항목이 없어요.</div></div>`;
   $('#big').innerHTML=`${grand?won(grand):'0'}<small> 원</small>`;
@@ -293,14 +318,14 @@ $('#calc').addEventListener('click',()=>{ calc(); if(innerWidth>1180) return;
   try{ if(window.frameElement){ const f=window.frameElement.getBoundingClientRect(), r=$('#sum').getBoundingClientRect(); parent.scrollTo({top:parent.scrollY+f.top+r.top-12,behavior:beh}); return } }catch(e){}
   $('#sum').scrollIntoView({behavior:beh,block:'start'}) });
 $('#sample').addEventListener('click',()=>{
-  ST.on={basic:true,nb2:true}; ST.amt={basic:10000,nb2:7000}; ST.jcAmt={}; drawCovs();
+  ST.on={basic:true,nb2:true}; ST.amt={basic:10000,nb2:7000}; ST.jcAmt={}; ST.jsOn={}; ST.jsAmt={}; drawCovs();
   document.querySelector('input[name=cancer][value=gen]').checked=true;
   document.querySelectorAll('input[name=treat]').forEach(i=>i.checked=i.value==='target'); for(const k in PAY) delete PAY[k]; PAY.target='nb'; drawTreats();
   $('#under1').checked=false; $('#examBox').hidden=true;
   calc();
 });
 $('#reset').addEventListener('click',()=>{
-  ST.on={};ST.amt={};ST.jcAmt={}; drawCovs();
+  ST.on={};ST.amt={};ST.jcAmt={}; ST.jsOn={}; ST.jsAmt={}; drawCovs();
   document.querySelectorAll('input[name=treat],input[name=exam]').forEach(i=>i.checked=false); for(const k in PAY) delete PAY[k]; drawTreats();
   document.querySelector('input[name=cancer][value=gen]').checked=true;
   $('#under1').checked=false; $('#examBox').hidden=true; $('#big').textContent='—'; $('#cond').textContent='왼쪽에서 담보와 치료를 고르고 확인하기를 누르세요.'; $('#res').innerHTML='';
