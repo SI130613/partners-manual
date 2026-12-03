@@ -75,6 +75,17 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .txGrp{margin:22px 4px 10px}.txGrp .pill{font-size:18px;padding:4px 16px}
 .txCover{max-width:360px;margin-top:10px}
 body.wide .wrap{max-width:1320px}
+.subCovers{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:10px 0 6px}
+.subCover{display:flex;flex-direction:column;background:#fff;border:3px solid var(--ink);border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 5px 0 var(--shadow);transition:transform .15s}
+.subCover:hover{transform:translateY(-3px)}
+.subCover .th{aspect-ratio:16/9;background:#f4f4f4 center/cover no-repeat;border-bottom:3px solid var(--ink)}
+.subCover .sb{padding:12px 16px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.subCover .sl{font-family:'Jua';font-size:26px;color:var(--sc)}
+.subCover .sb b{font-size:14px;color:var(--muted)}
+.subCover .sb small{flex-basis:100%;color:var(--muted);font-weight:600;font-size:13.5px}
+.subCover .go{margin-left:auto;background:var(--sc);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.subTitle{margin:30px 4px 0;font-family:'Jua';font-size:28px;color:var(--sc);border-bottom:3px dashed var(--sc);padding-bottom:4px}
+@media(max-width:700px){.subCovers{grid-template-columns:1fr}.subCover .sl{font-size:22px}}
 #calcFrame{width:100%;border:0;display:block;min-height:900px;background:transparent}
 .brand{display:flex;align-items:center;gap:8px;cursor:pointer}
 .brand img{width:52px}
@@ -476,7 +487,8 @@ const CH_STYLE = {
   mobile:  {color:'var(--red)',    img:'tiger',      badge:'모바일'},
   esign:   {color:'#4263eb',       img:'shark_coffee', badge:'NEW'},
   tx:      {color:'#c92a2a',       img:'dino_check',   badge:'담보'},
-  fire:    {color:'#e8590c',       img:'tiger',        badge:'화재'}
+  fire1:   {color:'#1971c2',       img:'tiger',        badge:'이론'},
+  fire2:   {color:'#2b8a3e',       img:'tiger',        badge:'설계'}
 };
 const QUICK = ['모바일동의','고객등록','외국인','직업','가계약조회','알릴의무','심사요청','승환','전자서명','해약환급금','누적조회','소득조회','집금책임액','증권출력','완전판매'];
 
@@ -707,13 +719,20 @@ function setTabs(on){ ['tx','calc','fire'].forEach(k=>{ const t=document.getElem
 const TABPG={
   tx:{img:'dino_check',title:'통합치료 담보보기',sub:'담보별 보장 내용을 한눈에 · 카드를 누르면 크게 볼 수 있어요 (261127 기준)',
       grp:[['암','#e03131'],['뇌·심','#364fc7'],['상해·질병','#2b8a3e'],['치매','#9c36b5'],['치아','#e8590c']]},
-  fire:{img:'tiger',title:'화재보험 이론·설계',sub:'재물보험 지침서 가이드 · 통화 → 물건 확인 → 업종별 설계 순서로 보면 돼요',
-      grp:[['시작하기','#e8590c'],['1차 통화·물건 확인','#1971c2'],['담보·주택 설계','#2b8a3e'],['업종별 설계','#c92a2a'],['고객발굴·목적물 가치','#9c36b5']]}
+  fire:{img:'tiger',title:'화재보험 이론·설계',sub:'재물보험 지침서 가이드 · 이론으로 통화·물건 확인을 익히고, 설계에서 업종별 플랜을 봐요',
+      subs:[{id:'fire1',label:'이론',icon:'📘',col:'#1971c2',desc:'통화 질문 · 건축물대장 · 담보 이해 · 주택 설계'},
+            {id:'fire2',label:'설계',icon:'📗',col:'#2b8a3e',desc:'사무실 · 음식점 · 미용 · 학원 · 숙박 · 공장 등 업종별 플랜'}],
+      grp:[['시작하기','#e8590c'],['1차 통화·물건 확인','#1971c2'],['담보·주택 설계','#2b8a3e'],
+           ['사무실·오피스텔','#1971c2'],['음식점','#e8590c'],['판매·미용·교육시설','#c2255c'],['세탁·자동차·위락·숙박','#5f3dc4'],['창고·공장','#495057'],['의무보험','#c92a2a'],['고객발굴·목적물 가치','#9c36b5']]}
 };
-const isTabCh=id=>!!TABPG[id];
+const TAB_OF={tx:'tx',fire:'fire',fire1:'fire',fire2:'fire'};
+const isTabCh=id=>!!TAB_OF[id];
+const tabOf=id=>TAB_OF[id];
 function showTx(keepViewer,id='tx'){
   if(!keepViewer) closeViewer(true);
-  const c=DATA.byCh[id], P=TABPG[id]; if(!c){ showHome(); return }
+  id=tabOf(id); const P=TABPG[id];
+  if(P.subs) return showSubs(keepViewer,id,P);
+  const c=DATA.byCh[id]; if(!c){ showHome(); return }
   $('#q').value=''; $('#view').dataset.ch=id; CTX=c.slides;
   const cover=c.list.find(s=>s.pg===1);
   let html=`<div class="txHead"><img src="img/${P.img}.png" alt=""><div><h2>${esc(P.title)}</h2><p>${esc(P.sub)}</p></div></div>`;
@@ -722,6 +741,22 @@ function showTx(keepViewer,id='tx'){
     const L=c.list.filter(s=>s.grp===g); if(!L.length) return;
     html+=`<div class="txGrp"><span class="pill" style="background:${col}">${esc(g)}</span></div><div class="list">`+L.map(s=>`
       <div class="item" onclick="go('s/${s.n}')"><div class="th" data-th="${s.n}" style="${thStyle(s.n)}"><span class="no">p.${s.pg}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`).join('')+`</div>`;
+  });
+  $('#view').innerHTML=html;
+  if(!keepViewer) window.scrollTo({top:0});
+}
+function showSubs(keepViewer,id,P){
+  const chs=P.subs.map(x=>DATA.byCh[x.id]).filter(Boolean); if(!chs.length){ showHome(); return }
+  $('#q').value=''; $('#view').dataset.ch=id; if(!keepViewer) CTX=chs[0].slides;
+  const card=s=>`<div class="item" onclick="go('s/${s.n}')"><div class="th" data-th="${s.n}" style="${thStyle(s.n)}"><span class="no">p.${s.pg}</span>${memoBadge(s.n)}</div><div class="tt">${esc(s.title)}</div></div>`;
+  let html=`<div class="txHead"><img src="img/${P.img}.png" alt=""><div><h2>${esc(P.title)}</h2><p>${esc(P.sub)}</p></div></div>
+  <div class="subCovers">`+P.subs.map(x=>{ const c=DATA.byCh[x.id]; if(!c) return ''; const cv=c.list.find(s=>s.pg===1)||c.list[0];
+    return `<div class="subCover" style="--sc:${x.col}" onclick="go('s/${cv.n}')"><div class="th" data-th="${cv.n}" style="${thStyle(cv.n)}"></div>
+      <div class="sb"><span class="sl">${x.icon} ${esc(x.label)}</span><b>${c.list.length}장</b><small>${esc(x.desc)}</small><span class="go">표지·목차 보기 ▶</span></div></div>` }).join('')+`</div>`;
+  P.subs.forEach(x=>{ const c=DATA.byCh[x.id]; if(!c) return;
+    html+=`<div class="subTitle" style="--sc:${x.col}">${x.icon} ${esc(x.label)}</div>`;
+    P.grp.forEach(([g,col])=>{ const L=c.list.filter(s=>s.grp===g&&!(s.pg===1&&s.toc&&x.id==='fire1')); if(!L.length) return;
+      html+=`<div class="txGrp"><span class="pill" style="background:${col}">${esc(g)}</span></div><div class="list">`+L.map(card).join('')+`</div>` });
   });
   $('#view').innerHTML=html;
   if(!keepViewer) window.scrollTo({top:0});
@@ -746,14 +781,14 @@ function route(){
   const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));
   const [kind,...rest]=h.split('/'); const arg=rest.join('/');
   if(kind!=='calc'){ clearInterval(calcTimer); document.body.classList.remove('wide') }
-  setTabs(kind==='calc'?'calc':isTabCh(kind)?kind:(kind==='ch'&&isTabCh(arg))?arg:'');
+  setTabs(kind==='calc'?'calc':isTabCh(kind)?tabOf(kind):(kind==='ch'&&isTabCh(arg))?tabOf(arg):'');
   if(kind==='ch'&&DATA.byCh[arg]) return showChapter(arg);
   if(kind==='q') return showSearch(arg);
   if(kind==='memo') return showMemos();
   if(kind==='calc') return showCalc();
   if(isTabCh(kind)) return showTx(false,kind);
   if(kind==='ch'&&isTabCh(arg)) return showTx(false,arg);
-  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()||!CTX.includes(+arg)) (isTabCh(s.ch)?showTx(true,s.ch):showChapter(s.ch,true)); setTabs(isTabCh(s.ch)?s.ch:''); return openViewer(+arg) }
+  if(kind==='s'&&DATA.byN[+arg]){ const s=DATA.byN[+arg]; if(!$('#view').innerHTML.trim()||!CTX.includes(+arg)) (isTabCh(s.ch)?showTx(true,s.ch):showChapter(s.ch,true)); if(isTabCh(s.ch)) CTX=DATA.byCh[s.ch].slides; setTabs(isTabCh(s.ch)?tabOf(s.ch):''); return openViewer(+arg) }
   showHome();
 }
 
@@ -897,7 +932,7 @@ function closeViewer(silent){
   $('#viewer').classList.add('hidden'); document.body.style.overflow=''; CUR=null; MEMO_EDIT=false;
   if(silent!==true){ const ch=$('#view').dataset.ch; const q=$('#q').value.trim();
     const memoView=!!document.querySelector('.tabs .on')&&document.querySelector('.tabs .on').textContent.includes('내 메모');
-    history.replaceState(null,'',memoView?'#/memo':isTabCh(ch)?'#/'+ch:ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); const y=scrollY; route(); window.scrollTo({top:y}); }
+    history.replaceState(null,'',memoView?'#/memo':isTabCh(ch)?'#/'+tabOf(ch):ch?'#/ch/'+ch:(q?'#/q/'+encodeURIComponent(q):'#/')); const y=scrollY; route(); window.scrollTo({top:y}); }
 }
 /* ── 확대 보기: Ctrl+휠 / 버튼 / 끌어서 이동 / 두 손가락 ── */
 let ZS=1, ZFIT=1;
