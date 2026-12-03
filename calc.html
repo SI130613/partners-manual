@@ -154,7 +154,7 @@ tr.tot td.it{font-family:'Jua';font-size:18px}
     <p class="notes">
       · 기준: 통합치료비 정리(261127) 「2. 암통치 특약 보장 내용 정리 + 암주치」 표의 금액을 그대로 사용했어요.<br>
       · 표적항암·면역항암은 <b>항암약물치료</b>에도 해당하고, 면역항암은 <b>표적항암약물</b>에도 포함돼요. 양성자·세기조절·<b>중입자</b>는 <b>항암방사선치료</b>(중입자는 암통치 표에 따로 항목이 없어 방사선치료로만, 암주치는 O), <b>Car-T</b>는 <b>항암약물치료</b>로만 계산(암주치는 O), 다빈치로봇은 <b>수술</b> 항목에도 함께 해당하고, 1~5종 수술비 담보가 있으면 <b>5종 수술</b>로 계산했어요.<br>
-      · 갑상선암·기타피부암 수술은 <b>유사암 수술</b> 금액으로 계산했어요. 갑상선·전립선암 <b>다빈치</b>는 주요치료(비급여) 수술도 <b>특정암 금액(최대 200만)</b>으로 계산해요. 암주요치료비는 가입금액을 넣으면 <b>연 1회</b> 1번만 더해요.<br>
+      · 갑상선암·기타피부암 수술은 <b>유사암 수술</b> 금액으로 계산했어요. 갑상선·전립선암 <b>다빈치</b>는 암통합치료비 안에서 <b>특정암 다빈치로봇수술</b>로 별도 지급돼서 일반 수술 금액은 더하지 않아요. (주요치료(비급여)는 특정암 금액 최대 200만) 암주요치료비는 가입금액을 넣으면 <b>연 1회</b> 1번만 더해요.<br>
       · 다빈치로봇수술·중입자는 비급여만 선택돼요. 검사·통증완화·재활은 표의 (급여) 항목이라 <b>급여</b>를 골랐을 때만 지급돼요.<br>· 연간 기준: 암통치는 계약일, 암주치는 암 진단일. 실제 지급은 약관과 심사 결과에 따라 달라질 수 있는 <b>교육용 예상치</b>예요.
     </p>
     <p class="sample">교육용 샘플 · 사내교육 자료로 고객에게 교부·배포할 수 없습니다.</p>
@@ -271,7 +271,11 @@ function calc(){
   const payOf=t=>{const a=TREAT.find(x=>x[0]===t)[2]; return a==='both'?(PAY[t]||'nb'):a};
   const sel=[...treats.filter(t=>t!=='exam').map(t=>({fams:FAM[t],pay:payOf(t)})),...(exams.length?[{fams:exams,pay:payOf('exam')}]:[])];
   const hits=(x,r)=>x.fams.includes(r[0])&&(r[4]==='any'||r[4]===x.pay);
-  const rows=ROWS.filter(r=>r[3].includes(cancer)&&sel.some(x=>hits(x,r)));
+  /* 갑상선·전립선 다빈치: 암통합치료비 안에서는 '특정암 다빈치로봇수술'로 별도 지급 → 일반 수술 항목은 빼요
+     (다빈치 항목이 없는 주요치료(비급여)만 수술 항목을 특정암 금액으로 남김) */
+  const robotOnlySurg=r=>['pro','thy'].includes(cancer)&&r[0]==='surg'&&sel.some(x=>x.fams.includes('robot')&&hits(x,r))&&!sel.some(x=>!x.fams.includes('robot')&&hits(x,r));
+  const hasMain=covs.some(c=>c.id==='main');
+  const rows=ROWS.filter(r=>r[3].includes(cancer)&&sel.some(x=>hits(x,r))&&!(robotOnlySurg(r)&&!(hasMain&&r[5].main)));
   const nbRow=r=>sel.some(x=>hits(x,r)&&x.pay==='nb');
   const tot={}; covs.forEach(c=>tot[c.id]=0);
   /* 암주요치료비: 제자리암·경계성 제외 / 기타피부암·갑상선암은 별도 가입금액 */
@@ -284,7 +288,7 @@ function calc(){
   /* 특정암(갑상선·전립선) 다빈치 → 주요치료(비급여) 수술도 특정암 금액(100/150/200) */
   const spRobot=r=>c=>c.id==='main'&&['pro','thy'].includes(cancer)&&r[0]==='surg'&&r[4]==='nb'
       &&sel.some(x=>x.fams.includes('robot')&&hits(x,r))&&!sel.some(x=>!x.fams.includes('robot')&&hits(x,r));
-  const valOf=(r,c)=>{ let arr=r[5][c.id]; if(!arr) return null; if(spRobot(r)(c)) arr=[100,150,200];
+  const valOf=(r,c)=>{ let arr=r[5][c.id]; if(!arr) return null; if(robotOnlySurg(r)&&c.id!=='main') return null; if(spRobot(r)(c)) arr=[100,150,200];
     let v=arr.length===1?arr[0]:arr[c.amts.indexOf(ST.amt[c.id])]; if(v==null) return null; if(under&&c.half) v=v/2; return v };
   const cell=(r,c)=>{
     if(c.o) return jcRow(r,c)?'<td class="o">O</td>':'<td class="z">—</td>';
