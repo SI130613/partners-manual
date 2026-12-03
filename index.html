@@ -377,7 +377,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-
           <input id="q" type="search" placeholder="예) 모바일동의, 승환, 전자서명, 소득조회" enterkeyhint="search">
           <button class="go" type="submit">🔍 검색</button>
         </form>
-        <div class="chips" id="chips"></div>
       </div>
     </div>
 
@@ -625,7 +624,7 @@ async function loadData(){
   DATA.byCh={}; let ci=0; DATA.chapters.forEach(c=>{c.idx=c.hidden?0:++ci; DATA.byCh[c.id]=c; c.list=c.slides.map(n=>DATA.byN[n]).filter(Boolean)});
   DATA.vis=DATA.chapters.filter(c=>!c.hidden);
   ORDER=DATA.vis.flatMap(c=>c.slides);
-  $('#chips').innerHTML=QUICK.map(k=>`<button class="chip" onclick="go('q/'+encodeURIComponent('${k}'))">#${k}</button>`).join('');
+  const chipsEl=document.getElementById('chips'); if(chipsEl) chipsEl.remove();
 }
 /* 장표 사진: 로그인한 사람에게만 서버가 보내줌 (데모 모드에선 로컬 파일) */
 let THUMB={}, SLIDE={}, SLIDE_Q={}, SLIDE_ORDER=[], PUB=!API_URL;   // PUB: 서버에 자료가 없으면 공개 파일 사용
@@ -765,7 +764,7 @@ function showSubs(keepViewer,id,P){
 let calcTimer=null;
 function showCalc(){
   closeViewer(true); $('#q').value=''; $('#view').dataset.ch='';
-  $('#view').innerHTML=`<iframe id="calcFrame" src="calc.html?v=261203e" title="암 보장 계산기"></iframe>`;
+  $('#view').innerHTML=`<iframe id="calcFrame" src="calc.html?v=261203f" title="암 보장 계산기"></iframe>`;
   window.scrollTo({top:0});
   clearInterval(calcTimer);
   document.body.classList.add('wide');
